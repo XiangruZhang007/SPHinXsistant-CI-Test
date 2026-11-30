@@ -484,6 +484,14 @@ class PreflightRuntimeTests(unittest.TestCase):
         publisher=current['jobs']['publish-continuous-candidate']
         self.assertIn("vars.AUTOMATIC_LIFECYCLE_ENABLED != 'true'",publisher['if'])
         publisher['if']=publisher['if'].replace(" && vars.AUTOMATIC_LIFECYCLE_ENABLED != 'true'",'')
+        # Step 97 authorizes exactly this temporary research cron adjustment.
+        # PyYAML's YAML 1.1 loader represents the workflow's 'on' key as True.
+        self.assertEqual(current[True]['schedule'], [{'cron':'17 6 * * *'}])
+        self.assertEqual(original[True]['schedule'], [{'cron':'0 6 * * 1'}])
+        current[True]['schedule']=original[True]['schedule']
+        # The accepted 90600b5 baseline already requires complete Git history.
+        checkout=next(s for s in continuous['steps'] if s.get('uses','').startswith('actions/checkout@'))
+        self.assertEqual(checkout['with'].pop('fetch-depth'),0)
         self.assertEqual(current, original)
         self.assertEqual(job['permissions'], {'contents': 'read', 'actions': 'read'})
         self.assertEqual(job['runs-on'], 'ubuntu-24.04-arm')
