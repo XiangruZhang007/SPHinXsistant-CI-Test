@@ -591,7 +591,12 @@ class GenuineFormatTests(unittest.TestCase):
                              if step.get('name') == 'Prepare pinned extraction runtime')
         self.assertEqual(runtime['run'], build_runtime)
         shell = preflight['run']; self.assertIn('--preflight-only', shell); self.assertNotIn('${{', shell)
-        self.assertTrue(shell.startswith('tools/treesitter-chunker/.venv/bin/python -B '))
+        # The accepted baseline already has two read-only preflight routes.
+        baseline=yaml.safe_load(subprocess.check_output(['git','show',
+            '90600b5f0e9809397d3a6c0d98eff180c2d16cfd:.github/workflows/upstream_refresh.yml'],cwd=P,text=True))
+        self.assertEqual(job,baseline['jobs']['continuous-schedule-preflight'])
+        self.assertIn('tools/treesitter-chunker/.venv/bin/python -B scripts/automatic_lifecycle.py context',shell)
+        self.assertIn('tools/treesitter-chunker/.venv/bin/python -B scripts/run_continuous_ci_v2.py --preflight-only',shell)
         self.assertNotIn('TRUSTED_RELEASE_TOKEN', preflight['env'])
         self.assertNotIn('continue-on-error', preflight)
         for step in job['steps']:
