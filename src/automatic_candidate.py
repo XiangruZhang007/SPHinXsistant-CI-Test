@@ -19,6 +19,11 @@ def package_format(policy):
     return FORMAT_V5 if policy.get('schema_version') == 3 else FORMAT
 
 
+def uses_overlay(project, policy):
+    return policy.get('schema_version') == 3 and read_json(
+        Path(project)/policy['quality_v3']['references']['path'])['schema_version'] == 2
+
+
 def need(ok,reason):
     if not ok:raise ValueError(reason)
 
@@ -117,7 +122,8 @@ def verify(project,root,policy,expected_candidate_id,parent):
         need(policy['component_fingerprints']==components(project),'V3_COMPONENT_MISMATCH')
     need({p.name for p in root.iterdir()}=={'parent','candidate','full','extraction-observations','source-policy.json',
         'policy.json','source-proofs.json','parity.json','quality','q1-report.json','license-sources.json','result.json','checksums.json'} |
-             ({'admission-policy.json','admission-references.json','admission-anchor-corpus.jsonl','admission-anchor-rows.json'} if policy.get('schema_version')==3 else set()),
+             ({'admission-policy.json','admission-references.json','admission-anchor-corpus.jsonl','admission-anchor-rows.json'} if policy.get('schema_version')==3 else set()) |
+             ({'reference-sources.json'} if uses_overlay(project,policy) else set()),
         'UNEXPECTED_NATIVE_RUN_MEMBERS')
     need({p.name for p in (root/'quality').iterdir()}=={'base-rows.json','target-rows.json','full-rows.json','historical-rows.json','admission.json'},
         'UNEXPECTED_NATIVE_QUALITY_MEMBERS')
@@ -181,6 +187,16 @@ def produce(project,parent_dir,base_source,target_source,upstreams,policy,parent
             shutil.copyfile(Path(project)/pin['path'],root/('admission-'+name+'.json'))
         shutil.copyfile(Path(admission_anchor_dir)/'corpus.jsonl',root/'admission-anchor-corpus.jsonl')
         shutil.copyfile(admission_anchor_rows,root/'admission-anchor-rows.json')
+        if uses_overlay(project,policy):
+            from .reference_applicability import supplemental
+            document=read_json(root/'admission-references.json');cfg=document['applicability']
+            dependencies=set(p for guards in cfg['original_guards'].values() for p in guards)
+            dependencies.update(p for s in cfg['successors'] for p in s['guards'])
+            extras={}
+            for label,checkout,selected in [('base',base_source,base),('target',target_source,selection)]:
+                covered={q._path(item) for item in selected}
+                extras[label]=supplemental(checkout,dependencies-covered)
+            write_json(root/'reference-sources.json',extras)
     i={'format':package_format(policy),'generation':parent['generation']+1,'parent':parent,'upstreams':upstreams,
        'source_state':source.state(selection),'build_fingerprint':policy['build_fingerprint'],
        'policy_sha256':policy['policy_sha256'],'artifacts':artifacts,'purpose':'POLICY_BOUND_AUTOMATIC_LIFECYCLE'}

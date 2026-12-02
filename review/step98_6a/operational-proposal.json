@@ -1,0 +1,17 @@
+{
+  "attempt": 1,
+  "contract_scope": "Exact existing scope and Genesis coupling retained; no implicit compatible trust transition",
+  "cron": "17 6 * * *",
+  "current_configuration": "NOT_ACTIVATED",
+  "derived_request_limit": 8192,
+  "event": "schedule",
+  "generation_warning": 384,
+  "max_advance_commits": 4096,
+  "max_generations": 512,
+  "other_audit_request_limit": 128,
+  "revocation": "Set AUTOMATIC_LIFECYCLE_ENABLED=false and revoke dedicated installation access if needed; retain policy pins/history",
+  "source_policy_and_scheduled_policy_expiry": "Renew both alongside lifecycle policy; present captured expiry 2026-12-09T00:00:00Z remains active until separate migration",
+  "state_member_bytes": 8388608,
+  "status": "PROPOSED_NOT_ACTIVE",
+  "validity": "365 days from separately approved activation timestamp, no silent renewal"
+}

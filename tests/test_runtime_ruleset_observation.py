@@ -340,7 +340,7 @@ class SharedIntegrationTests(unittest.TestCase):
         evidence=EvidenceFixture(Path(t.name),operation='AUTOMATIC_LIFECYCLE')
         value.update(schema_version=2,ruleset_observation=evidence.policy['ruleset_observation'])
         self.assertEqual(policies.validate(value,'a'*64)['schema_version'],2)
-        for field,bad in (('schema_version',1),('max_generations',9),('max_generations',0),('max_advance_commits',4097)):
+        for field,bad in (('schema_version',1),('max_generations',513),('max_generations',0),('max_advance_commits',4097)):
             invalid={**value,field:bad}
             with self.subTest(field=field,bad=bad),self.assertRaises(ValueError):policies.validate(invalid,'a'*64)
         with self.assertRaises(ValueError):policies.validate({k:v for k,v in value.items() if k!='ruleset_observation'},'a'*64)

@@ -5,13 +5,62 @@ No upload is reachable through the CLI without the trusted scheduled gate.
 Partial/uncertain writes stop; drafts are neither deleted nor overwritten.
 """
 from pathlib import Path
-import base64,hashlib,json,tempfile,zipfile,shutil
+import base64,hashlib,json,tempfile,zipfile,shutil,time,http.client,sys
+from urllib.error import HTTPError,URLError
 from . import upstream_provenance as source, trusted_snapshot as trust
 from . import ci_v2_research as c, continuous_completion as completion
 from .corpus_snapshot import checked_file,canonical,digest,file_digest,read_json,write_json
 from .automatic_lifecycle_policy import need
 
 ASSETS=('candidate.tar.gz','notices.zip','admission.json')
+READ_ATTEMPTS=2
+READ_DELAY_SECONDS=0.1
+
+
+def transient_read_error(error):
+    # Existing transports sanitize their errors with `raise ... from None`.
+    # Inspect only typed transport context, never messages or response bodies.
+    from .candidate_release_archive import ArchiveError
+    from .parent_authority_git_audit import AuditError
+    if isinstance(error,(ArchiveError,AuditError,c.GateError)):
+        error=error.__context__
+    if isinstance(error,HTTPError):return error.code in (408,500,502,503,504)
+    if isinstance(error,URLError):error=error.reason
+    return isinstance(error,(TimeoutError,ConnectionError,http.client.IncompleteRead))
+
+
+def retry_read(operation):
+    """One extra selected read, never an enclosing lifecycle or mutation."""
+    for attempt in range(READ_ATTEMPTS):
+        try:return operation()
+        except Exception as error:
+            if attempt+1==READ_ATTEMPTS or not transient_read_error(error):raise
+            time.sleep(READ_DELAY_SECONDS)
+
+
+def _read(client,path,**kwargs):
+    return retry_read(lambda:client._api('GET',path,**kwargs))
+
+
+def _download(client,asset,path,expected):
+    """Retry into fresh temporary files; original full-byte checks still apply."""
+    path=Path(path)
+    def attempt():
+        with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+            staged=Path(tmp)/'asset'
+            completion._download(client,asset,staged,expected)
+            with staged.open('rb') as source,path.open('xb') as target:
+                shutil.copyfileobj(source,target)
+    return retry_read(attempt)
+
+
+def _save_journal(output,journal,client):
+    try:write_json(Path(output)/'publication-state.json',journal);written=True
+    except OSError:written=False
+    client.automatic_publication_receipt_written=written
+    if not written:
+        print('{"operation":"publication","diagnostic_receipt_written":false}',file=sys.stderr)
+    return written
 
 
 def retain_license_sources(project,base_source,target_source,root,policy):
@@ -100,15 +149,34 @@ def verify_notices(path,expected):
 def _download_all(client,release,manifest,destination):
     need(release.get('draft') is False and release.get('immutable') is True,'APPROVED_RELEASE_NOT_IMMUTABLE')
     assets=release.get('assets',[])
-    need(len(assets)==3 and len({a['id'] for a in assets})==3 and {a['name'] for a in assets}==set(ASSETS),'APPROVED_RELEASE_INVENTORY_MISMATCH')
+    need(len(assets)==3 and all(type(a.get('id')) is int and a['id']>0 for a in assets)
+         and len({a['id'] for a in assets})==3 and {a['name'] for a in assets}==set(ASSETS),'APPROVED_RELEASE_INVENTORY_MISMATCH')
     for asset in assets:
         expected=manifest[asset['name']]
         need(asset['size']==expected['size'] and asset['digest']=='sha256:'+expected['sha256'],'APPROVED_ASSET_IDENTITY_MISMATCH')
-        completion._download(client,asset,Path(destination)/asset['name'],expected['sha256'])
+        _download(client,asset,Path(destination)/asset['name'],expected['sha256'])
+
+
+def _verified_publication(client,config,policy,journal,revalidate):
+    """Only this invocation's known uploaded object; never orphan discovery."""
+    base='/repos/'+policy['repository'];release_id=journal['release_id'];tag=journal['tag']
+    need(journal.get('parent_transaction_started') is False and type(release_id) is int and release_id>0,'PUBLISHED_RELEASE_IDENTITY_CHANGED')
+    revalidate()
+    release=_read(client,base+'/releases/'+str(release_id))
+    need(type(release.get('id')) is int and release['id']==release_id and release.get('tag_name')==tag
+         and release.get('target_commitish')==config['implementation_revision']
+         and {a['name']:a['id'] for a in release.get('assets',[])}==journal['uploaded_assets'],
+         'PUBLISHED_RELEASE_IDENTITY_CHANGED')
+    with tempfile.TemporaryDirectory() as temporary:_download_all(client,release,journal['expected_assets'],temporary)
+    ref=_read(client,base+'/git/ref/tags/'+tag)
+    need(ref['object']['type']=='commit' and ref['object']['sha']==config['implementation_revision'],'PUBLICATION_TAG_MISMATCH')
+    revalidate()
+    return {'repository':policy['repository'],'repository_id':policy['repository_id'],'release_id':release_id,
+        'tag':tag,'implementation_revision':config['implementation_revision'],
+        'assets':{a['name']:{'id':a['id'],**journal['expected_assets'][a['name']]} for a in release['assets']}}
 
 
 def _publish(project,client,config,policy,root,verified,parent,revalidate,output,journal):
-    from . import automatic_candidate as native
     need(verified['eligible'] is True,'CANDIDATE_NOT_ADMITTED')
     root=Path(root);output=Path(output);output.mkdir()
     from .candidate_promotion_policy import assess_automatic
@@ -117,10 +185,13 @@ def _publish(project,client,config,policy,root,verified,parent,revalidate,output
     checked=admission['verified']
     need(checked==verified,'ADMISSION_CHANGED_BEFORE_PUBLICATION')
     revalidate();base='/repos/'+policy['repository']
-    need(client._api('GET',base+'/immutable-releases').get('enabled') is True,'IMMUTABLE_RELEASES_DISABLED')
+    need(client.repository==policy['repository'] and trust.repository_identity(
+        _read(client,base),policy['repository'],policy['repository_id']),'PUBLICATION_REPOSITORY_MISMATCH')
     tag=policy['release_prefix']+'-'+verified['candidate_id'].removeprefix('sha256-')
-    need(client._api('GET',base+'/releases/tags/'+tag,allow_404=True) is None
-         and client._api('GET',base+'/git/ref/tags/'+tag,allow_404=True) is None,
+    journal.update(repository=policy['repository'],repository_id=policy['repository_id'],tag=tag,
+        candidate_id=verified['candidate_id'],parent_transaction_started=False)
+    need(_read(client,base+'/releases/tags/'+tag,allow_404=True) is None
+         and _read(client,base+'/git/ref/tags/'+tag,allow_404=True) is None,
          'EXISTING_RELEASE_REQUIRES_VERIFIED_RECOVERY')
     transport=c.package_candidate(root,output/'candidate.tar.gz')
     notice_bytes=notices(project,root,policy,output/'notices.zip',verified['candidate_id'])
@@ -130,34 +201,31 @@ def _publish(project,client,config,policy,root,verified,parent,revalidate,output
         'archive_sha256':file_digest(output/'candidate.tar.gz'),'notices_sha256':file_digest(output/'notices.zip')}
     write_json(output/'admission.json',record)
     pins={name:{'sha256':file_digest(output/name),'size':(output/name).stat().st_size} for name in ASSETS}
+    journal.update(expected_assets=pins,uploaded_assets={},phase='DRAFT_CREATE')
     revalidate()
     journal['mutation_attempted']=True
     draft=client._api('POST',base+'/releases',{'tag_name':tag,'target_commitish':config['implementation_revision'],
-        'name':'Policy-admitted Corpus '+verified['candidate_id'][-12:],'draft':True,'prerelease':True,
-        'body':'Exact policy-admitted native v4 Candidate. Mandatory archive, notices and admission manifest. No historical Candidate approval is implied.'})
+        'name':'Scientifically eligible Candidate '+verified['candidate_id'][-12:],'draft':True,'prerelease':True,
+        'body':'Scientifically eligible Candidate publication only. Mandatory archive, notices and admission manifest. '
+               'Publication is not completed Parent admission or deployment; a verified completed Registry transaction is required.'})
     journal['release_id']=draft.get('id')
-    need(draft.get('draft') is True and draft.get('target_commitish')==config['implementation_revision']
+    need(type(draft.get('id')) is int and draft['id']>0 and draft.get('draft') is True and draft.get('target_commitish')==config['implementation_revision']
          and draft.get('tag_name')==tag,'DRAFT_IDENTITY_MISMATCH')
     uploaded=[]
     for name in ASSETS:
         asset=client._upload(draft['upload_url'],draft['id'],output/name)
-        need(asset['name']==name and asset['size']==pins[name]['size'],'UPLOAD_IDENTITY_MISMATCH')
+        need(type(asset.get('id')) is int and asset['id']>0 and asset['name']==name
+             and asset['size']==pins[name]['size'],'UPLOAD_IDENTITY_MISMATCH')
         uploaded.append(asset)
+        journal['uploaded_assets'][name]=asset['id'];journal['phase']='DRAFT_UPLOAD'
         with tempfile.TemporaryDirectory() as temporary:
-            completion._download(client,asset,Path(temporary)/name,pins[name]['sha256'])
-    current=client._api('GET',base+'/releases/'+str(draft['id']))
+            _download(client,asset,Path(temporary)/name,pins[name]['sha256'])
+    current=_read(client,base+'/releases/'+str(draft['id']))
     need(current['draft'] and {a['id'] for a in current['assets']}=={a['id'] for a in uploaded},'DRAFT_READBACK_MISMATCH')
-    revalidate();journal['publication_attempted']=True
+    revalidate();journal.update(publication_attempted=True,phase='PUBLISH')
     client._api('PATCH',base+'/releases/'+str(draft['id']),{'draft':False})
-    release=client._api('GET',base+'/releases/'+str(draft['id']))
-    need(release.get('id')==draft['id'] and release.get('target_commitish')==config['implementation_revision']
-         and {a['id'] for a in release.get('assets',[])}=={a['id'] for a in uploaded},'PUBLISHED_RELEASE_IDENTITY_CHANGED')
-    with tempfile.TemporaryDirectory() as temporary:_download_all(client,release,pins,temporary)
-    ref=client._api('GET',base+'/git/ref/tags/'+tag)
-    need(ref['object']['type']=='commit' and ref['object']['sha']==config['implementation_revision'],'PUBLICATION_TAG_MISMATCH')
-    return {'repository':policy['repository'],'repository_id':policy['repository_id'],'release_id':release['id'],
-        'tag':tag,'implementation_revision':config['implementation_revision'],
-        'assets':{a['name']:{'id':a['id'],**pins[a['name']]} for a in release['assets']}}
+    journal['phase']='FINAL_VERIFICATION'
+    return _verified_publication(client,config,policy,journal,revalidate)
 
 
 
@@ -167,9 +235,19 @@ def publish(project,client,config,policy,root,verified,parent,revalidate,output)
     try:
         result=_publish(project,client,config,policy,root,verified,parent,revalidate,output,journal)
         journal.update(status='PUBLISHED_BYTES_VERIFIED',binding=result)
-        write_json(Path(output)/'publication-state.json',journal)
+        _save_journal(output,journal,client)
         return result
     except Exception as error:
+        if (journal['publication_attempted'] and transient_read_error(error)
+                and len(journal.get('uploaded_assets',{}))==3):
+            try:
+                result=_verified_publication(client,config,policy,journal,revalidate)
+            except Exception:pass
+            else:
+                journal.update(status='PUBLISHED_BYTES_VERIFIED',phase='VERIFIED',
+                    reconciliation='SAME_INVOCATION_EXACT_READBACK',binding=result)
+                _save_journal(output,journal,client)
+                return result
         journal['status']='REMOTE_STATE_UNCERTAIN' if journal['mutation_attempted'] else 'PREWRITE_BLOCKED'
         if journal['mutation_attempted']:
             try:
@@ -184,8 +262,7 @@ def publish(project,client,config,policy,root,verified,parent,revalidate,output)
                     journal['matching_ids_observed']=[r.get('id') for r in rows if r.get('tag_name')==tag]
                     journal['inventory_complete']=len(rows)<100
             except Exception:journal['reconciliation']='UNVERIFIED'
-        try:write_json(Path(output)/'publication-state.json',journal)
-        except OSError:pass
+        _save_journal(output,journal,client)
         raise ValueError('AUTOMATIC_PUBLICATION_STOPPED_NO_RETRY') from error
 
 def retrieve(project,client,policy,binding,work,parent):

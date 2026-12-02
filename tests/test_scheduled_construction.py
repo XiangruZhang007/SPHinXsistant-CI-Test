@@ -464,7 +464,7 @@ class PreflightRuntimeTests(unittest.TestCase):
         legacy = {'Clone upstream source repositories', 'Clone pinned treesitter-chunker',
                   'Install isolated chunk-generation runtime', 'Generate candidate corpus',
                   'Run deterministic retrieval regression', 'Upload candidate refresh artifacts'}
-        guard = "${{ !(github.event_name == 'workflow_dispatch' && inputs.build_continuous_ci_v2 && !inputs.build_ci_v2) }}"
+        guard = "${{ !(github.event_name == 'schedule' && vars.AUTOMATIC_LIFECYCLE_ENABLED == 'true') && !(github.event_name == 'workflow_dispatch' && inputs.build_continuous_ci_v2 && !inputs.build_ci_v2) }}"
         guarded = [s for s in current['jobs']['candidate-refresh']['steps'] if s['name'] in legacy]
         self.assertEqual({s['name'] for s in guarded}, legacy)
         for step in guarded:

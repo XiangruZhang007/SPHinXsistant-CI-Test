@@ -134,6 +134,13 @@ def build(project,detection_path,work,output):
         'candidate_id':verified['candidate_id'],'producer':authority['workflow_run']})
     result={'status':'NATIVE_CANDIDATE_BUILT','candidate_id':verified['candidate_id'],
         'eligible':verified['eligible'],'report':verified['report'],'scientific_approval':'POLICY_DECISION_ONLY'}
+    report=verified['report']
+    if report.get('contract')=='AUTOMATIC_QUALITY_V3':
+        from .quality_admission import attribution
+        try:
+            write_json(output/'scientific-diagnostics.json',attribution(report['observations'],report['decision']))
+            result['scientific_diagnostics_written']=True
+        except (OSError, ValueError, KeyError, TypeError):result['scientific_diagnostics_written']=False
     write_json(output/'result.json',result);return result
 
 
@@ -193,13 +200,36 @@ def publish_and_advance(project,work):
         'reference':reference,'expected_reference_sha256':digest(reference)}
     key='automatic-'+verified['candidate_id'].removeprefix('sha256-')
     receipt,cfg,audit_binding,person=writer.transaction(policy,config,view,key,entry,binding,observed)
-    protocol=writer.protocol(cfg,audit_binding,person,token,revalidate)
+    journal={'schema_version':1,'phase':'BEFORE_AUDIT_INITIALIZATION','retry':False,
+        'repository':policy['repository'],'repository_id':policy['repository_id'],
+        'candidate_id':verified['candidate_id'],'policy_sha256':policy['policy_sha256'],
+        'implementation_revision':config['implementation_revision'],
+        'transaction_id':receipt['transition_id'],'audit_ref':cfg['ref'],'audit_genesis_sha':cfg['genesis_sha'],
+        'request_sha256':audit_binding['request_sha256'],'previous_state_sha':view['head'],
+        'old_registry_sha256':receipt['old_registry_sha256'],'new_registry_sha256':receipt['new_registry_sha256'],
+        'entry_sha256':receipt['entry_sha256'],'release_id':binding['release_id'],
+        'producer_run_id':observed['actor']['run_id'],'producer_run_attempt':1}
+    # This first locator is mandatory before any audit write. Later phase logs
+    # are diagnostic only and never override a proven successful operation.
+    write_json(work/'transaction-state.json',journal)
+    def save_phase(phase,**values):
+        journal.update(phase=phase,**values)
+        try:write_json(work/'transaction-state.json',journal);return True
+        except OSError:return False
+    try:protocol=writer.protocol(cfg,audit_binding,person,token,revalidate)
+    except Exception:
+        save_phase('AUDIT_INITIALIZATION_UNCERTAIN')
+        raise
+    phase_written=save_phase('AUDIT_INITIALIZED')
     # After the data append, revalidate policy/governance but compare the new
     # state via the protocol itself; expecting the old head would reject success.
     def repeat():
         need(policy_api.load(project,config)==policy and writer.observe(project,config,policy,client,token=True)==observed,
              'AUTOMATIC_WRITER_CONTEXT_CHANGED')
     result=derived.advance(store,view,key,entry,receipt,protocol,repeat)
+    phase_written=save_phase(result['status'],**{k:result[k] for k in ('state_sha','observed_state_sha','audit_state') if k in result}) and phase_written
     return {**result,'release':binding,'candidate_id':verified['candidate_id'],'artifact':artifact,
+        'transaction_receipt_written':phase_written,
+        'publication_receipt_written':getattr(client,'automatic_publication_receipt_written',True),
         'deployment':'SEPARATE_VERIFIED_DRIVER_REQUIRED','authoritative_root_registry':'UNCHANGED',
         **({'ruleset_observation':observed['ruleset_observation']} if policy['schema_version']>=2 else {})}

@@ -57,7 +57,7 @@ class NoticeTests(unittest.TestCase):
         with self.assertRaises(ValueError):release.verify_notices(self.root/'bad.zip',expected)
     def test_complete_remote_bytes_always_required_even_with_matching_api_digest(self):
         assets=[{'id':i+1,'name':name,'size':1,'digest':'sha256:'+'a'*64} for i,name in enumerate(release.ASSETS)]
-        with patch.object(release.completion,'_download') as download:
+        with patch.object(release.completion,'_download',side_effect=lambda client,asset,path,expected:Path(path).write_bytes(b'x')) as download:
             release._download_all(object(),{'draft':False,'immutable':True,'assets':assets},
                 {n:{'sha256':'a'*64,'size':1} for n in release.ASSETS},self.root)
             self.assertEqual(download.call_count,3)
@@ -179,7 +179,8 @@ class PublicationTests(unittest.TestCase):
         self.download_mock=self.patch3.start();self.addCleanup(self.patch3.stop)
     def api(self,method,path,payload=None,**kwargs):
         if method=='GET':
-            if path.endswith('/immutable-releases'):return {'enabled':True}
+            if path=='/repos/'+self.policy['repository']:return {'id':self.policy['repository_id'],'full_name':self.policy['repository'],'private':True}
+            if path.endswith('/immutable-releases'):raise AssertionError('Administration query forbidden')
             if '/releases/tags/' in path:return None
             if '/git/ref/tags/' in path:
                 return None if self.release is None or self.release['draft'] else {'object':{'type':'commit','sha':self.config['implementation_revision']}}
@@ -227,12 +228,13 @@ class PublicationTests(unittest.TestCase):
         self.assertTrue(self.release['draft']);self.assertEqual(len(self.release['assets']),1)
     def test_publication_uncertainty_reconciles_without_second_patch(self):
         self.failure='publish-timeout'
-        with self.assertRaises(ValueError):self.execute()
+        result=self.execute()
+        self.assertEqual(result['release_id'],4)
         self.assertFalse(self.release['draft']);self.assertEqual(sum(m=='PATCH' for m,_ in self.mutations),1)
         from src.corpus_snapshot import read_json
         journal=read_json(self.work/'publication/publication-state.json')
-        self.assertEqual(journal['read_only_observation']['draft'],False)
-        self.assertEqual(journal['status'],'REMOTE_STATE_UNCERTAIN')
+        self.assertEqual(journal['reconciliation'],'SAME_INVOCATION_EXACT_READBACK')
+        self.assertEqual(journal['status'],'PUBLISHED_BYTES_VERIFIED')
 
 
 class CompleteOrchestrationTests(unittest.TestCase):
