@@ -1,0 +1,78 @@
+{
+  "confirmed_regressions_only": true,
+  "critical_failures": 0,
+  "enabled": true,
+  "floors_percent": {
+    "combined": {
+      "10": 55,
+      "5": 50
+    },
+    "documentation_only": {
+      "10": 80,
+      "5": 75
+    }
+  },
+  "kind": "AUTOMATIC_QUALITY_V3",
+  "max_anchor_losses": {
+    "combined": {
+      "10": 16,
+      "5": 16
+    },
+    "documentation_only": {
+      "10": 8,
+      "5": 8
+    }
+  },
+  "max_new_losses": {
+    "combined": {
+      "10": 8,
+      "5": 8
+    },
+    "documentation_only": {
+      "10": 4,
+      "5": 4
+    }
+  },
+  "max_unknown_questions": {
+    "combined": 16,
+    "documentation_only": 8
+  },
+  "schema_version": 2,
+  "threshold_basis": "ENGINEERING_ACCEPTANCE_NOT_VALIDATED_PERFORMANCE",
+  "warnings": {
+    "floors_percent": {
+      "combined": {
+        "10": 65,
+        "5": 60
+      },
+      "documentation_only": {
+        "10": 90,
+        "5": 90
+      }
+    },
+    "max_anchor_losses": {
+      "combined": {
+        "10": 1,
+        "5": 1
+      },
+      "documentation_only": {
+        "10": 1,
+        "5": 1
+      }
+    },
+    "max_new_losses": {
+      "combined": {
+        "10": 1,
+        "5": 1
+      },
+      "documentation_only": {
+        "10": 1,
+        "5": 1
+      }
+    },
+    "max_unknown_questions": {
+      "combined": 0,
+      "documentation_only": 0
+    }
+  }
+}

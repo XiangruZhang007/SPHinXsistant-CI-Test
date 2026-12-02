@@ -65,9 +65,9 @@ class ReceiptTests(unittest.TestCase):
         self.orchestration();code,result=self.invoke()
         self.assertEqual(code,0);self.assertEqual(result['status'],'AUTOMATIC_PRETOKEN_VERIFIED')
         self.assertEqual(json.loads((self.work/'result.json').read_text()),result);self.no_writes()
-    def test_quality_rejection_is_exit_one_and_never_publishes(self):
+    def test_quality_rejection_is_successful_safe_no_publication(self):
         self.orchestration(decision='QUALITY_REJECTED');code,result=self.invoke()
-        self.assertEqual((code,result['status']),(1,'QUALITY_REJECTED'));self.no_writes()
+        self.assertEqual((code,result['status']),(0,'QUALITY_REJECTED'));self.no_writes()
         self.assertEqual(json.loads((self.work/'result.json').read_text()),result)
     def test_unexpected_error_is_sanitized_and_archived(self):
         result=self.failure(RuntimeError('Bearer PRIVATE_SECRET_VALUE https://secret.invalid/?token=hidden'))
@@ -136,7 +136,7 @@ class ReceiptTests(unittest.TestCase):
         mint=next(i for i,s in enumerate(steps) if s.get('id')=='app-token')
         advance=next(i for i,s in enumerate(steps) if 'automatic_lifecycle.py advance' in s.get('run',''))
         self.assertLess(gate,mint);self.assertLess(mint,advance)
-        self.assertNotIn('continue-on-error',steps[gate]);self.assertNotIn('if',steps[mint]);self.assertNotIn('if',steps[advance])
+        self.assertNotIn('continue-on-error',steps[gate]);self.assertIn("writer_ready == 'true'",steps[mint]['if']);self.assertIn("writer_ready == 'true'",steps[advance]['if'])
         upload=next(s for s in steps if s.get('uses','').startswith('actions/upload-artifact@'))
         self.assertEqual(upload['if'],'always()');self.assertIn('${{ runner.temp }}/automatic-pre-token/result.json',upload['with']['path'])
 

@@ -51,7 +51,7 @@ def components(project):
             r2['parameters']['k1'],r2['parameters']['b'])['fingerprint'],
         'benchmark': file_digest(Path(project)/g.ev.BENCHMARK),
         'evaluation': digest(hashes(project,EVALUATOR_FILES)),
-        'admission': digest(hashes(project,('src/quality_admission.py','src/admission_evidence.py'))),
+        'admission': digest(hashes(project,('src/quality_admission.py','src/admission_evidence.py','src/reference_applicability.py'))),
         'lifecycle': digest(contract(project))}
 
 

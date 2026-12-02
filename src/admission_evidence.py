@@ -13,10 +13,11 @@ def need(ok, reason):
 
 
 def validate(document, spec):
+    overlay = isinstance(document, dict) and document.get('schema_version') == 2
     need(isinstance(document, dict) and set(document) == {
         'schema_version', 'kind', 'benchmark_sha256', 'root_reference_sha256',
-        'anchor_corpus_sha256', 'anchor_rows_sha256', 'questions'}, 'INVALID_ADMISSION_REFERENCES')
-    need(document['schema_version'] == 1 and type(document['schema_version']) is int
+        'anchor_corpus_sha256', 'anchor_rows_sha256', 'questions'} | ({'applicability'} if overlay else set()), 'INVALID_ADMISSION_REFERENCES')
+    need(document['schema_version'] in (1, 2) and type(document['schema_version']) is int
          and document['kind'] == 'ADMISSION_REFERENCES_V1', 'INVALID_ADMISSION_REFERENCES')
     expected = {q['id']: q for q in spec['questions']}
     need(isinstance(document['questions'], list), 'INVALID_REFERENCE_QUESTIONS')
@@ -45,6 +46,9 @@ def validate(document, spec):
                  'EMPTY_OR_INVALID_REFERENCE_PREDICATE')
         found[row['id']] = row
     need(set(found) == set(expected), 'REFERENCE_QUESTION_DOMAIN_CHANGED')
+    if overlay:
+        from .reference_applicability import validate_overlay
+        validate_overlay(document, found, spec)
     return found
 
 
@@ -77,7 +81,7 @@ def resolve(records, reference):
     return {'status': 'RESOLVED', 'reason': None, 'units': units}
 
 
-def outcomes(records, rows, references):
+def outcomes(records, rows, references, *, applicability=None):
     """Fixed question/mode domain is checked by the caller before this function."""
     by_id = {r['chunk_id']: r for r in records}
     need(len(by_id) == len(records), 'DUPLICATE_ADMISSION_CHUNK')
@@ -86,6 +90,10 @@ def outcomes(records, rows, references):
         key = row['mode'] + '/' + row['id']; ref = references[row['id']]
         domain = [r for r in records if row['mode'] == 'combined' or r['source_role'] == 'documentation']
         resolved = [resolve(domain, r) for r in ref['requirements']]
+        if applicability and applicability[row['id']]['status'] not in (
+                'APPLICABLE_UNCHANGED', 'REVIEWED_SUCCESSOR', 'HISTORICAL_PINNED'):
+            resolved = [{'status':'UNRESOLVED', 'reason':'REFERENCE_SCOPE_NOT_INDEXED', 'units':[]}
+                        for _ in ref['requirements']]
         ids = row['top_10_ids']
         need(isinstance(ids, list) and len(ids) <= 10 and len(set(ids)) == len(ids)
              and all(cid in by_id and (row['mode'] == 'combined'

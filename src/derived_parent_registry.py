@@ -17,7 +17,8 @@ import urllib.request
 
 REF = 'refs/heads/ci-v2-authority-audit/derived-parent-state-v1'
 MEMBERS = {'registry.json','lineage.json'}
-MAX_GENERATIONS = 8
+MAX_GENERATIONS = 512
+MAX_STATE_BYTES = 8 * 1024 * 1024
 
 
 def need(ok, reason):
@@ -26,7 +27,7 @@ def need(ok, reason):
 
 def parse(raw):
     from .owner_manual_baseline_approval import _strict_json
-    need(isinstance(raw, bytes) and len(raw) <= 128*1024,'OVERSIZED_DERIVED_STATE')
+    need(isinstance(raw, bytes) and len(raw) <= MAX_STATE_BYTES,'OVERSIZED_DERIVED_STATE')
     value = _strict_json(raw.decode('utf-8'))
     need(canonical(value)+b'\n' == raw,'NONCANONICAL_DERIVED_STATE')
     return value
@@ -37,6 +38,10 @@ def serialize(value): return canonical(value)+b'\n'
 
 class GitState:
     """Restricted Git DB client; mutation is exposed only as an exact append."""
+    # Data-history traversal has a different finite size than one audit journal.
+    REQUEST_LIMIT = 8192
+    BODY_LIMIT = 2 * MAX_STATE_BYTES + 1024
+    RESPONSE_LIMIT = 2 * MAX_STATE_BYTES
     def __init__(self, repository, repository_id, token, *, writable=False, ref=REF):
         need(re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+',repository) and
              type(repository_id) is int and repository_id>0 and isinstance(token,str)
@@ -79,7 +84,7 @@ class GitState:
              and len(tree['tree'])==2 and {r['path'] for r in tree['tree']}==MEMBERS,'UNEXPECTED_STATE_TREE')
         content={}
         for row in tree['tree']:
-            need(row['type']=='blob' and row['mode']=='100644' and row['size']<=128*1024,'UNSAFE_STATE_MEMBER')
+            need(row['type']=='blob' and row['mode']=='100644' and row['size']<=MAX_STATE_BYTES,'UNSAFE_STATE_MEMBER')
             blob=self._call('GET','/git/blobs/'+row['sha'])
             need(blob.get('sha')==row['sha'] and blob.get('encoding')=='base64','INVALID_STATE_BLOB')
             raw=base64.b64decode(blob['content'],validate=False)
@@ -168,6 +173,7 @@ def advance(store,view,key,entry,receipt,protocol,revalidate):
     after consumption remains burned; unknown writes are only read-reconciled.
     """
     result={'status':'BLOCKED','retry':False,'authoritative_default_registry_applied':False}
+    completion_attempted=False
     try:
         need(store.head()==view['head'],'STALE_PARENT')
         need(view['generation']<MAX_GENERATIONS,'DERIVED_GENERATION_LIMIT')
@@ -193,6 +199,7 @@ def advance(store,view,key,entry,receipt,protocol,revalidate):
         state_sha=store.append(view['head'],updated,lineage)
         revalidate();completion={'operation':'AUTOMATIC_PARENT_ADVANCEMENT_V1','state_sha':state_sha,
             'registry_sha256':new,'transaction_id':item['transition_id']}
+        completion_attempted=True
         done=protocol.complete(serialize(updated),{'status':'COMPLETED','scope':'DERIVED_DATA_REF_ONLY',
             'result_registry_sha256':new,'receipt':completion})
         need(done.get('status')=='COMPLETED_OFFLINE' and protocol.inspect()['status']=='COMPLETED_REVIEW_REQUIRED','COMPLETION_NOT_VERIFIED')
@@ -202,6 +209,26 @@ def advance(store,view,key,entry,receipt,protocol,revalidate):
         need(checked['registry.json']==updated and checked['lineage.json']==lineage,'FINAL_DERIVED_READBACK_MISMATCH')
         return {**result,'status':'PARENT_ADVANCED','state_sha':state_sha,'completion':completion}
     except Exception:
+        if completion_attempted:
+            # Only exact positive completion of THIS call may resolve uncertainty.
+            # No reserve/consume/append/complete retry, phase reset or claim adoption.
+            try:
+                from .automatic_release import retry_read
+                revalidate()
+                need(retry_read(store.head)==state_sha,'DERIVED_HEAD_CHANGED_AFTER_COMPLETION')
+                checked=retry_read(lambda:store.read(state_sha))
+                need(checked['sha']==state_sha and checked['parent']==view['head']
+                     and checked['registry.json']==updated and checked['lineage.json']==lineage,
+                     'FINAL_DERIVED_READBACK_MISMATCH')
+                _,events=retry_read(protocol._scan)
+                need(len(events)==3 and events[1][0]==item['audit_consumption_head']
+                     and events[-1][1]['claim_nonce']==protocol._nonce
+                     and events[-1][1]['receipt_sha256']==digest(completion),
+                     'COMPLETION_NOT_VERIFIED')
+                revalidate();need(retry_read(store.head)==state_sha,'DERIVED_HEAD_CHANGED_AFTER_COMPLETION')
+                return {**result,'status':'PARENT_ADVANCED','state_sha':state_sha,'completion':completion,
+                        'reconciliation':'SAME_INVOCATION_EXACT_READBACK'}
+            except Exception:pass
         try:result['observed_state_sha']=store.head();result['audit_state']=protocol.inspect()['status']
         except Exception:pass
         result['status']='STATE_UNCERTAIN';return result

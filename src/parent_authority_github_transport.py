@@ -109,9 +109,9 @@ class GitHubAuditTransport:
     def _exchange(self, method, endpoint, body):
         """Single bounded authenticated request. No raw remote error is exposed."""
         self._requests += 1
-        audit._need(self._requests <= MAX_REQUESTS, 'AUDIT_REQUEST_BUDGET_EXCEEDED')
+        audit._need(self._requests <= getattr(self, 'REQUEST_LIMIT', MAX_REQUESTS), 'AUDIT_REQUEST_BUDGET_EXCEEDED')
         raw = None if body is None else canonical(body)
-        audit._need(raw is None or len(raw) <= audit.LIMIT * 2, 'OVERSIZED_AUDIT_REQUEST')
+        audit._need(raw is None or len(raw) <= getattr(self, 'BODY_LIMIT', audit.LIMIT * 2), 'OVERSIZED_AUDIT_REQUEST')
         req = urllib.request.Request(API + endpoint, data=raw, method=method, headers={
             'Authorization': 'Bearer ' + self._token,
             'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json',
@@ -121,8 +121,9 @@ class GitHubAuditTransport:
             with self._opener.open(req, timeout=15) as response:
                 status = response.status
                 audit._need(response.geturl() == API + endpoint, 'AUDIT_REDIRECT_REJECTED')
-                data = response.read(MAX_RESPONSE + 1)
-                audit._need(len(data) <= MAX_RESPONSE, 'OVERSIZED_AUDIT_RESPONSE')
+                response_limit = getattr(self, 'RESPONSE_LIMIT', MAX_RESPONSE)
+                data = response.read(response_limit + 1)
+                audit._need(len(data) <= response_limit, 'OVERSIZED_AUDIT_RESPONSE')
                 # Strict duplicate-key/non-finite JSON handling without requiring
                 # GitHub's ordinary response JSON to use canonical whitespace.
                 def unique(pairs):

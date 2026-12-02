@@ -21,23 +21,21 @@ class LimitTests(unittest.TestCase):
         h=self.harness(2)
         for i in (1,2):self.assertEqual(h.advance(h.view(),'p'+str(i),i)[0]['status'],'PARENT_ADVANCED')
         self.assertEqual(h.view()['generation'],2)
-    def test_eight_valid_fixture_generations_and_ninth_primitive_rejected(self):
-        h=self.harness(8)
-        for i in range(1,9):self.assertEqual(h.advance(h.view(),'p'+str(i),i)[0]['status'],'PARENT_ADVANCED')
-        self.assertEqual(h.view()['generation'],8)
-        before=h.store.head();result,model=h.advance(h.view(),'ninth',9)
-        self.assertNotEqual(result['status'],'PARENT_ADVANCED');self.assertEqual(h.store.head(),before)
-        self.assertFalse(any(m!='GET' for m,_,_ in model.calls))
+    def test_twelve_valid_fixture_generations_without_eight_generation_exhaustion(self):
+        h=self.harness(512)
+        for i in range(1,13):self.assertEqual(h.advance(h.view(),'p'+str(i),i)[0]['status'],'PARENT_ADVANCED')
+        self.assertEqual(h.view()['generation'],12)
     def test_pre_token_stops_at_each_policy_limit_before_science_or_writes(self):
         for limit in (2,8):
             with self.subTest(limit=limit):
                 f=receipts.ReceiptTests();f.setUp();self.addCleanup(f.doCleanups);f.orchestration()
                 f.view['generation']=limit;f.policy['max_generations']=limit
                 code,result=f.invoke();self.assertEqual((code,result['reason']),(1,'AUTOMATIC_GENERATION_LIMIT'));f.no_writes()
-    def test_nine_is_rejected_by_existing_policy_upper_bound(self):
+    def test_practical_policy_upper_bound_is_finite(self):
         raw={k:v for k,v in self.harness(2).policy.items() if k in policies.FIELDS}
-        with self.assertRaisesRegex(ValueError,'INVALID_AUTOMATIC_BOUNDS'):policies.validate({**raw,'max_generations':9},'e'*64)
-        self.assertEqual(state.MAX_GENERATIONS,8)
+        self.assertEqual(policies.validate({**raw,'max_generations':512},'e'*64)['max_generations'],512)
+        with self.assertRaisesRegex(ValueError,'INVALID_AUTOMATIC_BOUNDS'):policies.validate({**raw,'max_generations':513},'e'*64)
+        self.assertEqual(state.MAX_GENERATIONS,512)
     def test_unauthorized_two_to_eight_changes_scope_and_rejects_existing_genesis(self):
         h=self.harness(2);old=deepcopy(h.store.rows);raw={k:v for k,v in h.policy.items() if k in policies.FIELDS}
         changed=policies.validate({**raw,'max_generations':8},'e'*64)
@@ -87,13 +85,26 @@ class LimitTests(unittest.TestCase):
                     result=lifecycle.build(cli.P,detection,root/'work',root/'output')
                     self.assertEqual(result,{'status':'NO_UPDATE'});build.assert_not_called();clone.assert_not_called();publish.assert_not_called();advance.assert_not_called()
                 self.assertEqual(store.mock_calls,before)
-    def test_daily_schedule_is_only_the_reviewed_cron_edit(self):
+    def test_daily_schedule_and_reader_mapping_are_the_only_reviewed_workflow_edits(self):
         import subprocess,yaml
         old=subprocess.check_output(['git','show','90600b5f0e9809397d3a6c0d98eff180c2d16cfd:.github/workflows/upstream_refresh.yml'],cwd=cli.P).decode()
         current=(cli.P/'.github/workflows/upstream_refresh.yml').read_text()
-        self.assertEqual(current,old.replace('0 6 * * 1','17 6 * * *',1))
-        parsed=yaml.safe_load(current);old_parsed=yaml.safe_load(old)
-        self.assertEqual(parsed['jobs'],old_parsed['jobs'])
-        self.assertIn('17 6 * * *',current);self.assertEqual(parsed['concurrency'],old_parsed['concurrency'])
+        expected=yaml.safe_load(old.replace('0 6 * * 1','17 6 * * *',1))
+        for operation in ('pre-token','advance'):
+            step=next(s for s in expected['jobs']['automatic-parent-writer']['steps']
+                if 'scripts/automatic_lifecycle.py '+operation in s.get('run',''))
+            self.assertEqual(step['env']['GH_TOKEN'],'${{ secrets.GITHUB_TOKEN }}')
+            self.assertNotIn('TRUSTED_RELEASE_TOKEN',step['env'])
+            step['env']['TRUSTED_RELEASE_TOKEN']='${{ secrets.GITHUB_TOKEN }}'
+        receipt=next(s for s in expected['jobs']['automatic-parent-writer']['steps'] if s.get('uses','').startswith('actions/upload-artifact'))
+        receipt['with']['path']=receipt['with']['path'].replace('${{ runner.temp }}/automatic-parent/publication/publication-state.json\n','${{ runner.temp }}/automatic-parent/publication/publication-state.json\n${{ runner.temp }}/automatic-parent/transaction-state.json\n')
+        for step in expected['jobs']['candidate-refresh']['steps']:
+            if 'if' in step and 'build_continuous_ci_v2' in step['if']:
+                step['if']=step['if'].replace('${{ !(', "${{ !(github.event_name == 'schedule' && vars.AUTOMATIC_LIFECYCLE_ENABLED == 'true') && !(",1)
+        steps=expected['jobs']['automatic-parent-writer']['steps']
+        next(s for s in steps if 'automatic_lifecycle.py pre-token' in s.get('run',''))['id']='pre-token'
+        next(s for s in steps if s.get('id')=='app-token')['if']="steps.pre-token.outputs.writer_ready == 'true'"
+        next(s for s in steps if 'automatic_lifecycle.py advance' in s.get('run',''))['if']="steps.pre-token.outputs.writer_ready == 'true' && steps.app-token.outcome == 'success'"
+        self.assertEqual(yaml.safe_load(current),expected)
 
 if __name__=='__main__':unittest.main()

@@ -82,25 +82,25 @@ jobs:
           retention-days: 30
 
       - name: Clone upstream source repositories
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.build_continuous_ci_v2 && !inputs.build_ci_v2) }}
+        if: ${{ !(github.event_name == 'schedule' && vars.AUTOMATIC_LIFECYCLE_ENABLED == 'true') && !(github.event_name == 'workflow_dispatch' && inputs.build_continuous_ci_v2 && !inputs.build_ci_v2) }}
         run: |
           git clone --branch master https://github.com/Xiangyu-Hu/SPHinXsys.git repos/SPHinXsys
           git clone --branch main https://github.com/Xiangyu-Hu/SPHinXsim.git repos/SPHinXsim
 
       - name: Clone pinned treesitter-chunker
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.build_continuous_ci_v2 && !inputs.build_ci_v2) }}
+        if: ${{ !(github.event_name == 'schedule' && vars.AUTOMATIC_LIFECYCLE_ENABLED == 'true') && !(github.event_name == 'workflow_dispatch' && inputs.build_continuous_ci_v2 && !inputs.build_ci_v2) }}
         run: |
           git clone https://github.com/Consiliency/treesitter-chunker.git tools/treesitter-chunker
           git -C tools/treesitter-chunker checkout --detach fb70922076c773d1865176329a03f67ff893fd90
 
       - name: Install isolated chunk-generation runtime
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.build_continuous_ci_v2 && !inputs.build_ci_v2) }}
+        if: ${{ !(github.event_name == 'schedule' && vars.AUTOMATIC_LIFECYCLE_ENABLED == 'true') && !(github.event_name == 'workflow_dispatch' && inputs.build_continuous_ci_v2 && !inputs.build_ci_v2) }}
         run: |
           python -m venv tools/treesitter-chunker/.venv
           tools/treesitter-chunker/.venv/bin/python -m pip install -e tools/treesitter-chunker
 
       - name: Generate candidate corpus
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.build_continuous_ci_v2 && !inputs.build_ci_v2) }}
+        if: ${{ !(github.event_name == 'schedule' && vars.AUTOMATIC_LIFECYCLE_ENABLED == 'true') && !(github.event_name == 'workflow_dispatch' && inputs.build_continuous_ci_v2 && !inputs.build_ci_v2) }}
         run: |
           candidate_dir="${{ runner.temp }}/sphinxsistant_candidate"
           PYTHONDONTWRITEBYTECODE=1 tools/treesitter-chunker/.venv/bin/python scripts/generate_source_chunks_v1.py \
@@ -115,7 +115,7 @@ jobs:
             --combined-summary-output "$candidate_dir/source_chunks_v1_combined_summary.json"
 
       - name: Run deterministic retrieval regression
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.build_continuous_ci_v2 && !inputs.build_ci_v2) }}
+        if: ${{ !(github.event_name == 'schedule' && vars.AUTOMATIC_LIFECYCLE_ENABLED == 'true') && !(github.event_name == 'workflow_dispatch' && inputs.build_continuous_ci_v2 && !inputs.build_ci_v2) }}
         run: |
           candidate_dir="${{ runner.temp }}/sphinxsistant_candidate"
           PYTHONDONTWRITEBYTECODE=1 tools/treesitter-chunker/.venv/bin/python scripts/retrieve_v1.py \
@@ -124,7 +124,7 @@ jobs:
             --write-initial-validation
 
       - name: Upload candidate refresh artifacts
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.build_continuous_ci_v2 && !inputs.build_ci_v2) }}
+        if: ${{ !(github.event_name == 'schedule' && vars.AUTOMATIC_LIFECYCLE_ENABLED == 'true') && !(github.event_name == 'workflow_dispatch' && inputs.build_continuous_ci_v2 && !inputs.build_ci_v2) }}
         uses: actions/upload-artifact@v4
         with:
           name: sphinxsistant-candidate-refresh
@@ -415,10 +415,13 @@ jobs:
           tools/treesitter-chunker/.venv/bin/python -m pip install -r configs/ci_v2_parser_requirements.txt
           tools/treesitter-chunker/.venv/bin/python -m pip install -c configs/ci_v2_parser_requirements.txt -e tools/treesitter-chunker
       - name: Verify scheduled policy, completed producer and effective protections before key access
+        id: pre-token
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TRUSTED_RELEASE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: tools/treesitter-chunker/.venv/bin/python -B scripts/automatic_lifecycle.py pre-token --work "$RUNNER_TEMP/automatic-pre-token"
       - name: Mint only the dedicated repository installation token
+        if: steps.pre-token.outputs.writer_ready == 'true'
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
         with:
@@ -430,8 +433,10 @@ jobs:
           skip-token-revoke: 'false'
           github-api-url: https://api.github.com
       - name: Verify original scientific evidence, publish admitted Release and advance derived Parent once
+        if: steps.pre-token.outputs.writer_ready == 'true' && steps.app-token.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TRUSTED_RELEASE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PARENT_AUTHORITY_AUDIT_TOKEN: ${{ steps.app-token.outputs.token }}
           ACTUAL_WRITER_INSTALLATION_ID: ${{ steps.app-token.outputs.installation-id }}
         run: tools/treesitter-chunker/.venv/bin/python -B scripts/automatic_lifecycle.py advance --work "$RUNNER_TEMP/automatic-parent"
@@ -443,6 +448,7 @@ jobs:
           path: |
             ${{ runner.temp }}/automatic-parent/result.json
             ${{ runner.temp }}/automatic-parent/publication/publication-state.json
+            ${{ runner.temp }}/automatic-parent/transaction-state.json
             ${{ runner.temp }}/automatic-pre-token/result.json
           if-no-files-found: warn
           retention-days: 30

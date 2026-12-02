@@ -1,0 +1,1553 @@
+{
+  "candidate_id": "sha256-3ae208522d2df62af7ac25cf63cf31b61f8a4d15f6e95d79bc95e87bffbd1799",
+  "effective_candidate_refs": "review/step98_6/candidate-references-offline-v2.json",
+  "granularity": {
+    "C-21": {
+      "combined": {
+        "new_hits": {
+          "10": false,
+          "5": false
+        },
+        "new_requirements_distinct_units": [
+          [
+            [
+              "doc-cd3356741bafa64edb65abe92fc6b6f6efd29dbb2dc24d36d02712bee1011af9"
+            ]
+          ],
+          [
+            [
+              "7a0cd2a95b92df96869604b3cec9744f19157a10"
+            ]
+          ]
+        ],
+        "new_unknown": false,
+        "old_hits": {
+          "10": false,
+          "5": false
+        },
+        "old_requirements_distinct_units": [
+          [
+            [
+              "doc-2e1a869ab20a0f4d6169b35a9046c5e909675d14dc0f90d52b06f2946d84aa91"
+            ]
+          ],
+          [
+            [
+              "03d83cafb7b81c962dbc2e5518715d53ba8878f7"
+            ]
+          ]
+        ]
+      }
+    },
+    "C-23": {
+      "combined": {
+        "new_hits": {
+          "10": true,
+          "5": true
+        },
+        "new_requirements_distinct_units": [
+          [
+            [
+              "doc-ac60dfeb44fc2a9a7ee89e1fdefb68b53043ab804b2494b82031b9f5810a3bb4"
+            ]
+          ],
+          [
+            [
+              "4211dd4b168353288cdb63958b95524d33c1453a",
+              "ce135e323faeeb9afda30a9725fd6f3c766f92a7"
+            ]
+          ]
+        ],
+        "new_unknown": false,
+        "old_hits": {
+          "10": true,
+          "5": true
+        },
+        "old_requirements_distinct_units": [
+          [
+            [
+              "doc-71bb85f38607156a91420c15937a73e269f4f752dc6a2f0b3b1c92c0ddf91bda"
+            ]
+          ],
+          [
+            [
+              "4211dd4b168353288cdb63958b95524d33c1453a",
+              "ce135e323faeeb9afda30a9725fd6f3c766f92a7"
+            ]
+          ]
+        ]
+      }
+    },
+    "DOC-Q01": {
+      "combined": {
+        "new_hits": {
+          "10": false,
+          "5": false
+        },
+        "new_requirements_distinct_units": [
+          [
+            [
+              "doc-bf12d5876066a44a2bce143fa86e845c29b47d75487fd31387e1294cc5e36bba"
+            ]
+          ],
+          [
+            [
+              "doc-cd3356741bafa64edb65abe92fc6b6f6efd29dbb2dc24d36d02712bee1011af9"
+            ]
+          ]
+        ],
+        "new_unknown": false,
+        "old_hits": {
+          "10": false,
+          "5": false
+        },
+        "old_requirements_distinct_units": [
+          [
+            [
+              "doc-aae36602968570e543b816ec90c175085827550aceebd58f7e1c5c28d5771a8e"
+            ]
+          ],
+          [
+            [
+              "doc-2e1a869ab20a0f4d6169b35a9046c5e909675d14dc0f90d52b06f2946d84aa91"
+            ]
+          ]
+        ]
+      },
+      "documentation_only": {
+        "new_hits": {
+          "10": true,
+          "5": true
+        },
+        "new_requirements_distinct_units": [
+          [
+            [
+              "doc-bf12d5876066a44a2bce143fa86e845c29b47d75487fd31387e1294cc5e36bba"
+            ]
+          ],
+          [
+            [
+              "doc-cd3356741bafa64edb65abe92fc6b6f6efd29dbb2dc24d36d02712bee1011af9"
+            ]
+          ]
+        ],
+        "new_unknown": false,
+        "old_hits": {
+          "10": false,
+          "5": false
+        },
+        "old_requirements_distinct_units": [
+          [
+            [
+              "doc-aae36602968570e543b816ec90c175085827550aceebd58f7e1c5c28d5771a8e"
+            ]
+          ],
+          [
+            [
+              "doc-2e1a869ab20a0f4d6169b35a9046c5e909675d14dc0f90d52b06f2946d84aa91"
+            ]
+          ]
+        ]
+      }
+    },
+    "DOC-Q02": {
+      "combined": {
+        "new_hits": {
+          "10": false,
+          "5": false
+        },
+        "new_requirements_distinct_units": [
+          [
+            [
+              "doc-94b7523201c50f66e41510b8c0ab275d2b8a7bc8b53032856ed87e0c77511263"
+            ]
+          ]
+        ],
+        "new_unknown": false,
+        "old_hits": {
+          "10": true,
+          "5": true
+        },
+        "old_requirements_distinct_units": [
+          [
+            [
+              "doc-ed1f71fdef6ee2092a59ebdf11b9dca5a966aef67c2e37ac7d98e423ca49e3cc"
+            ]
+          ]
+        ]
+      },
+      "documentation_only": {
+        "new_hits": {
+          "10": true,
+          "5": false
+        },
+        "new_requirements_distinct_units": [
+          [
+            [
+              "doc-94b7523201c50f66e41510b8c0ab275d2b8a7bc8b53032856ed87e0c77511263"
+            ]
+          ]
+        ],
+        "new_unknown": false,
+        "old_hits": {
+          "10": true,
+          "5": true
+        },
+        "old_requirements_distinct_units": [
+          [
+            [
+              "doc-ed1f71fdef6ee2092a59ebdf11b9dca5a966aef67c2e37ac7d98e423ca49e3cc"
+            ]
+          ]
+        ]
+      }
+    },
+    "DOC-Q07": {
+      "combined": {
+        "new_hits": {
+          "10": true,
+          "5": true
+        },
+        "new_requirements_distinct_units": [
+          [
+            [
+              "doc-7259bbcc09cb6aba6588fd41a7d98f1c6aa799157a35c979d667a3224d5a81d9"
+            ]
+          ]
+        ],
+        "new_unknown": false,
+        "old_hits": {
+          "10": true,
+          "5": true
+        },
+        "old_requirements_distinct_units": [
+          [
+            [
+              "doc-452177ab37b233179532343f50a23ccc88e74fc6773bd6fd382f338b2303b076"
+            ]
+          ]
+        ]
+      },
+      "documentation_only": {
+        "new_hits": {
+          "10": true,
+          "5": true
+        },
+        "new_requirements_distinct_units": [
+          [
+            [
+              "doc-7259bbcc09cb6aba6588fd41a7d98f1c6aa799157a35c979d667a3224d5a81d9"
+            ]
+          ]
+        ],
+        "new_unknown": false,
+        "old_hits": {
+          "10": true,
+          "5": true
+        },
+        "old_requirements_distinct_units": [
+          [
+            [
+              "doc-452177ab37b233179532343f50a23ccc88e74fc6773bd6fd382f338b2303b076"
+            ]
+          ]
+        ]
+      }
+    },
+    "DOC-Q08": {
+      "combined": {
+        "new_hits": {
+          "10": true,
+          "5": true
+        },
+        "new_requirements_distinct_units": [
+          [
+            [
+              "doc-ac60dfeb44fc2a9a7ee89e1fdefb68b53043ab804b2494b82031b9f5810a3bb4"
+            ]
+          ]
+        ],
+        "new_unknown": false,
+        "old_hits": {
+          "10": true,
+          "5": true
+        },
+        "old_requirements_distinct_units": [
+          [
+            [
+              "doc-71bb85f38607156a91420c15937a73e269f4f752dc6a2f0b3b1c92c0ddf91bda"
+            ]
+          ]
+        ]
+      },
+      "documentation_only": {
+        "new_hits": {
+          "10": true,
+          "5": true
+        },
+        "new_requirements_distinct_units": [
+          [
+            [
+              "doc-ac60dfeb44fc2a9a7ee89e1fdefb68b53043ab804b2494b82031b9f5810a3bb4"
+            ]
+          ]
+        ],
+        "new_unknown": false,
+        "old_hits": {
+          "10": true,
+          "5": true
+        },
+        "old_requirements_distinct_units": [
+          [
+            [
+              "doc-71bb85f38607156a91420c15937a73e269f4f752dc6a2f0b3b1c92c0ddf91bda"
+            ]
+          ]
+        ]
+      }
+    },
+    "DOC-Q27": {
+      "combined": {
+        "new_hits": {
+          "10": true,
+          "5": true
+        },
+        "new_requirements_distinct_units": [
+          [
+            [
+              "doc-d41c627a87041471a271bdf7d5a8ddebf04c4d213f2fccf2d789bf48ee1d5821"
+            ]
+          ]
+        ],
+        "new_unknown": false,
+        "old_hits": {
+          "10": true,
+          "5": true
+        },
+        "old_requirements_distinct_units": [
+          [
+            [
+              "doc-72b51ca8d4bcd58824925b529c5b38dbf9658f92072a7046f182094ab98af79a"
+            ]
+          ]
+        ]
+      },
+      "documentation_only": {
+        "new_hits": {
+          "10": true,
+          "5": true
+        },
+        "new_requirements_distinct_units": [
+          [
+            [
+              "doc-d41c627a87041471a271bdf7d5a8ddebf04c4d213f2fccf2d789bf48ee1d5821"
+            ]
+          ]
+        ],
+        "new_unknown": false,
+        "old_hits": {
+          "10": true,
+          "5": true
+        },
+        "old_requirements_distinct_units": [
+          [
+            [
+              "doc-72b51ca8d4bcd58824925b529c5b38dbf9658f92072a7046f182094ab98af79a"
+            ]
+          ]
+        ]
+      }
+    },
+    "DOC-Q28": {
+      "combined": {
+        "new_hits": {
+          "10": true,
+          "5": true
+        },
+        "new_requirements_distinct_units": [
+          [
+            [
+              "doc-6a79b7192194b949f9d8a180b3ff84ec82a01ceba4772d86babbecbfe19b9bd1"
+            ]
+          ]
+        ],
+        "new_unknown": false,
+        "old_hits": {
+          "10": true,
+          "5": true
+        },
+        "old_requirements_distinct_units": [
+          [
+            [
+              "doc-6118beeb18d6927bbf7ece95968a85793db0d6d9398f849593c8c4500fcec332"
+            ]
+          ]
+        ]
+      },
+      "documentation_only": {
+        "new_hits": {
+          "10": true,
+          "5": true
+        },
+        "new_requirements_distinct_units": [
+          [
+            [
+              "doc-6a79b7192194b949f9d8a180b3ff84ec82a01ceba4772d86babbecbfe19b9bd1"
+            ]
+          ]
+        ],
+        "new_unknown": false,
+        "old_hits": {
+          "10": true,
+          "5": true
+        },
+        "old_requirements_distinct_units": [
+          [
+            [
+              "doc-6118beeb18d6927bbf7ece95968a85793db0d6d9398f849593c8c4500fcec332"
+            ]
+          ]
+        ]
+      }
+    },
+    "DOC-Q35": {
+      "combined": {
+        "new_hits": {
+          "10": true,
+          "5": true
+        },
+        "new_requirements_distinct_units": [
+          [
+            [
+              "doc-96ab2946f5a5c3dd51a5d1114ea6149cc7a2e2e1d7e158f2980fafc4628a1dfb"
+            ]
+          ]
+        ],
+        "new_unknown": false,
+        "old_hits": {
+          "10": true,
+          "5": false
+        },
+        "old_requirements_distinct_units": [
+          [
+            [
+              "doc-e29d4a2cc8a841eee7db740b99e828f62940468f00e2d4699cc1f67f8576d246"
+            ]
+          ]
+        ]
+      },
+      "documentation_only": {
+        "new_hits": {
+          "10": true,
+          "5": true
+        },
+        "new_requirements_distinct_units": [
+          [
+            [
+              "doc-96ab2946f5a5c3dd51a5d1114ea6149cc7a2e2e1d7e158f2980fafc4628a1dfb"
+            ]
+          ]
+        ],
+        "new_unknown": false,
+        "old_hits": {
+          "10": true,
+          "5": true
+        },
+        "old_requirements_distinct_units": [
+          [
+            [
+              "doc-e29d4a2cc8a841eee7db740b99e828f62940468f00e2d4699cc1f67f8576d246"
+            ]
+          ]
+        ]
+      }
+    }
+  },
+  "installation_evidence": "private-evidence/review98_6/upstream-manifest.json",
+  "kind": "STEP98_6_FINAL_REFERENCE_REVIEW_DRAFT_V1",
+  "original_reference_sha256": "df325c7f6cabc55b199ddfb1862c55749271a1c3f02a42252f4d533136c41186",
+  "partial_reference_sha256": "17cd2a92393abf4d10df3c3e17537f74d610c91ed4dc7df3859894f041e63dbb",
+  "questions": [
+    {
+      "additional_observed_retrieval_difficulty_from_conjunction": false,
+      "approval": "PENDING_EXPLICIT_APPROVAL",
+      "candidate_requirements": [
+        {
+          "contains_all": [
+            "`sphinxsim generate \"DESC\" [-o FILE]`",
+            "Generate a new validated `SimulationConfig`"
+          ],
+          "path": "repos/SPHinXsim/docs/cli-usage.md",
+          "section_title": "AI Authoring & Agentic Turns",
+          "symbol": null
+        },
+        {
+          "contains_all": [
+            "`sphinxsim validate [FILE]`",
+            "`config.json` (default)"
+          ],
+          "path": "repos/SPHinXsim/docs/cli-usage.md",
+          "section_title": "Templates, Backup & Validation",
+          "symbol": null
+        }
+      ],
+      "change_classification": "STRUCTURAL",
+      "equivalent_question_level_scientific_evidence": true,
+      "final_review_applicability": "YES; reviewed question-level evidence, not successful target runtime execution",
+      "full_upstream_runtime_install_or_render": "NOT EXECUTED",
+      "id": "DOC-Q01",
+      "necessary_question_evidence_removed": false,
+      "original_question": "How do I generate a simulation config from a description and validate config.json using the SPHinXsim CLI?",
+      "original_reference": {
+        "critical": false,
+        "id": "DOC-Q01",
+        "rationale": "Question-specific evidence; inherited failure remains diagnostic and counts against quality floors.",
+        "requirements": [
+          {
+            "contains_all": [],
+            "path": "repos/SPHinXsim/docs/cli-usage.md",
+            "section_title": "Generate",
+            "symbol": null
+          },
+          {
+            "contains_all": [],
+            "path": "repos/SPHinXsim/docs/cli-usage.md",
+            "section_title": "Validate",
+            "symbol": null
+          }
+        ]
+      },
+      "preserves_question_intent": true,
+      "prior_step98_5_applicability": "YES",
+      "prior_step98_5_judgment": "Generate and Validate sections became precise command-table rows; original author/validate intent remains applicable. CLI generate/validate test assertions are retained; cmd_validate AST is identical.",
+      "review_status": "SCIENTIFICALLY_SUPPORTABLE_DRAFT_NOT_ACTIVATED",
+      "root_parent_requirements": [
+        {
+          "contains_all": [],
+          "path": "repos/SPHinXsim/docs/cli-usage.md",
+          "section_title": "Generate",
+          "symbol": null
+        },
+        {
+          "contains_all": [],
+          "path": "repos/SPHinXsim/docs/cli-usage.md",
+          "section_title": "Validate",
+          "symbol": null
+        }
+      ],
+      "source_evidence": {
+        "base": [
+          {
+            "git_blob": "e2d96e98163fa966c471f00b8043e31daa8132a2",
+            "path": "repos/SPHinXsim/docs/cli-usage.md",
+            "revision": "c4a98ca45496c5d617379f7c08d5053d49d6e20b",
+            "sha256": "71ba17a469d0e03e0622030396f0d691e7cf5a53dc2c804a832c872c80ee8aee",
+            "supporting_passages": [
+              {
+                "line": 178,
+                "text": "### Generate"
+              },
+              {
+                "line": 193,
+                "text": "### Validate"
+              }
+            ]
+          }
+        ],
+        "target": [
+          {
+            "git_blob": "365629b846aa8fd0d323c867a86f6f0c9d8ee55b",
+            "path": "repos/SPHinXsim/docs/cli-usage.md",
+            "revision": "13475c6834d4cac1e90267f7d5e5ad066c5af2f7",
+            "sha256": "afda6d8608b211f7228b81a4f863a49a6aa8c6b35ccfc5e3b8664a119e2a702f",
+            "supporting_passages": [
+              {
+                "line": 69,
+                "text": "### Templates, Backup & Validation"
+              },
+              {
+                "line": 75,
+                "text": "| `sphinxsim validate [FILE]` | Validate `config.json` (default) against `SimulationConfig` and `sphinxsim.runtime.physics`. |"
+              },
+              {
+                "line": 79,
+                "text": "### AI Authoring & Agentic Turns"
+              },
+              {
+                "line": 84,
+                "text": "| `sphinxsim generate \"DESC\" [-o FILE]` | Generate a new validated `SimulationConfig` from natural language (writes to stdout unless `-o` is given). |"
+              }
+            ]
+          }
+        ]
+      },
+      "successful_hit_semantics": "Same question-level answer coverage; exact source representation changed"
+    },
+    {
+      "additional_observed_retrieval_difficulty_from_conjunction": false,
+      "approval": "PENDING_EXPLICIT_APPROVAL",
+      "candidate_requirements": [
+        {
+          "contains_all": [
+            "# Pydantic SimulationConfig schemas",
+            "# C++ simulation builders bridging JSON to SPHinXsys"
+          ],
+          "path": "repos/SPHinXsim/docs/index.md",
+          "section_title": "Repository Architecture",
+          "symbol": null
+        }
+      ],
+      "change_classification": "STRUCTURAL",
+      "equivalent_question_level_scientific_evidence": true,
+      "final_review_applicability": "YES; reviewed question-level evidence, not successful target runtime execution",
+      "full_upstream_runtime_install_or_render": "NOT EXECUTED",
+      "id": "DOC-Q02",
+      "necessary_question_evidence_removed": false,
+      "original_question": "How does the SPHinXsim Python workflow connect validated JSON configurations to the SPHinXsys C++ backend?",
+      "original_reference": {
+        "critical": false,
+        "id": "DOC-Q02",
+        "rationale": "Question-specific evidence; inherited failure remains diagnostic and counts against quality floors.",
+        "requirements": [
+          {
+            "contains_all": [],
+            "path": "repos/SPHinXsim/docs/index.md",
+            "section_title": "High-level architecture",
+            "symbol": null
+          }
+        ]
+      },
+      "preserves_question_intent": true,
+      "prior_step98_5_applicability": "YES",
+      "prior_step98_5_judgment": "Architecture diagram renamed and expanded. Python schemas and native C++ bridge remain named explicitly; intro independently states validated JSON plus native bindings. No execution proof claimed.",
+      "review_status": "SCIENTIFICALLY_SUPPORTABLE_DRAFT_NOT_ACTIVATED",
+      "root_parent_requirements": [
+        {
+          "contains_all": [],
+          "path": "repos/SPHinXsim/docs/index.md",
+          "section_title": "High-level architecture",
+          "symbol": null
+        }
+      ],
+      "source_evidence": {
+        "base": [
+          {
+            "git_blob": "487df8746392bb570dc51f41e1c808d7c1bcaab0",
+            "path": "repos/SPHinXsim/docs/index.md",
+            "revision": "c4a98ca45496c5d617379f7c08d5053d49d6e20b",
+            "sha256": "b78c86a8d0cb024ee742712fbd11511a89a68df0c10520346b5b1c2d599e90dc",
+            "supporting_passages": [
+              {
+                "line": 52,
+                "text": "## High-level architecture"
+              }
+            ]
+          }
+        ],
+        "target": [
+          {
+            "git_blob": "a621bcafcdf9742123f7457f1844630054551e35",
+            "path": "repos/SPHinXsim/docs/index.md",
+            "revision": "13475c6834d4cac1e90267f7d5e5ad066c5af2f7",
+            "sha256": "a690b7fb87ffe64484854ef5a7905c6049a9d5e5fbeb10656d8d1adb0b996b3e",
+            "supporting_passages": [
+              {
+                "line": 25,
+                "text": "## Repository Architecture"
+              },
+              {
+                "line": 29,
+                "text": "\u251c\u2500\u2500 config/          # Pydantic SimulationConfig schemas, migrations, UpdatePatch"
+              },
+              {
+                "line": 37,
+                "text": "\u251c\u2500\u2500 sph_simulation/  # C++ simulation builders bridging JSON to SPHinXsys"
+              }
+            ]
+          }
+        ]
+      },
+      "successful_hit_semantics": "Same question-level answer coverage; exact source representation changed"
+    },
+    {
+      "additional_observed_retrieval_difficulty_from_conjunction": false,
+      "approval": "PENDING_EXPLICIT_APPROVAL",
+      "candidate_requirements": [
+        {
+          "contains_all": [
+            "getShapeBounds()",
+            "axis-aligned bounds for constituent sub-shapes"
+          ],
+          "path": "repos/SPHinXsim/docs/visualization.md",
+          "section_title": "Two-Tier Geometry Strategy",
+          "symbol": null
+        }
+      ],
+      "change_classification": "REPRESENTATIONAL_AND_IMPLEMENTATION_EVOLUTION",
+      "equivalent_question_level_scientific_evidence": true,
+      "final_review_applicability": "YES; reviewed question-level evidence, not successful target runtime execution",
+      "full_upstream_runtime_install_or_render": "NOT EXECUTED",
+      "id": "DOC-Q07",
+      "necessary_question_evidence_removed": false,
+      "original_question": "What does SPHinXsim visualization do when VTP geometry files are not produced?",
+      "original_reference": {
+        "critical": false,
+        "id": "DOC-Q07",
+        "rationale": "Question-specific evidence; inherited failure remains diagnostic and counts against quality floors.",
+        "requirements": [
+          {
+            "contains_all": [
+              "getShapeBounds()",
+              "bounding boxes"
+            ],
+            "path": "repos/SPHinXsim/docs/visualization.md",
+            "section_title": "Bounds fallback",
+            "symbol": null
+          }
+        ]
+      },
+      "preserves_question_intent": true,
+      "prior_step98_5_applicability": "YES",
+      "prior_step98_5_judgment": "Bounds fallback moved from heading to numbered item, bounding boxes renamed axis-aligned bounds. Target preview source explicitly calls builder.getShapeBounds and caches filtered bounds. Isolated native path is new; full native/render behavior not executed.",
+      "review_status": "SCIENTIFICALLY_SUPPORTABLE_DRAFT_NOT_ACTIVATED",
+      "root_parent_requirements": [
+        {
+          "contains_all": [
+            "getShapeBounds()",
+            "bounding boxes"
+          ],
+          "path": "repos/SPHinXsim/docs/visualization.md",
+          "section_title": "Bounds fallback",
+          "symbol": null
+        }
+      ],
+      "source_evidence": {
+        "base": [
+          {
+            "git_blob": "ee8233435511dca197346427b860cc620cd054f5",
+            "path": "repos/SPHinXsim/docs/visualization.md",
+            "revision": "c4a98ca45496c5d617379f7c08d5053d49d6e20b",
+            "sha256": "2fc9f47b375f4b87cb780806d83ea2d95a7df0a85dea4364b07c10b90d6545e1",
+            "supporting_passages": [
+              {
+                "line": 287,
+                "text": "### Bounds fallback"
+              },
+              {
+                "line": 289,
+                "text": "When VTP files are not produced, the visualizer queries `getShapeBounds()` from"
+              },
+              {
+                "line": 290,
+                "text": "the geometry builder and renders axis-aligned bounding boxes from the cached"
+              }
+            ]
+          }
+        ],
+        "target": [
+          {
+            "git_blob": "f76d5e537aaa1ba4f6feea1e8bdecf6d357c86ff",
+            "path": "repos/SPHinXsim/docs/visualization.md",
+            "revision": "13475c6834d4cac1e90267f7d5e5ad066c5af2f7",
+            "sha256": "14e6c982525839820abd7e93da6adacd5eb0b33a7d81978713ca41715bd99bb6",
+            "supporting_passages": [
+              {
+                "line": 52,
+                "text": "### Two-Tier Geometry Strategy"
+              },
+              {
+                "line": 55,
+                "text": "2. **Bounds fallback**: For shapes that do not emit VTP meshes (notably boolean `complex_shape` compositions), the visualizer queries `getShapeBounds()` from C++ and renders axis-aligned bounds for constituent sub-shapes."
+              }
+            ]
+          }
+        ]
+      },
+      "successful_hit_semantics": "Same question-level answer coverage; exact source representation changed"
+    },
+    {
+      "additional_observed_retrieval_difficulty_from_conjunction": false,
+      "approval": "PENDING_EXPLICIT_APPROVAL",
+      "candidate_requirements": [
+        {
+          "contains_all": [
+            "CMAKE_TOOLCHAIN_FILE",
+            "python3 -m pip install -v -e \".[dev,cad,chatbot,mcp,results,rl,visualization]\""
+          ],
+          "path": "repos/SPHinXsim/docs/installation-linux.md",
+          "section_title": "Option A: Single-Step `pip install` (Recommended)",
+          "symbol": null
+        }
+      ],
+      "change_classification": "SEMANTIC",
+      "equivalent_question_level_scientific_evidence": true,
+      "final_review_applicability": "YES; reviewed question-level evidence, not successful target runtime execution",
+      "full_upstream_runtime_install_or_render": "NOT EXECUTED",
+      "id": "DOC-Q08",
+      "necessary_question_evidence_removed": false,
+      "new_installation_evidence": "Exact base/target pyproject, CMake native install targets and wheel-smoke CI definitions inspected; base CI reports successful install/import; target exact-head native CI success not established.",
+      "original_question": "How do I install the compiled C++ extension modules into the active Python environment on Linux?",
+      "original_reference": {
+        "critical": false,
+        "id": "DOC-Q08",
+        "rationale": "Require the installation command asked for, rather than adjacent memory/parallel-build advice co-located in the retained chunk.",
+        "requirements": [
+          {
+            "contains_all": [
+              "cmake --install build-integrated --prefix"
+            ],
+            "path": "repos/SPHinXsim/docs/installation-linux.md",
+            "section_title": null,
+            "symbol": null
+          }
+        ]
+      },
+      "preserves_question_intent": true,
+      "prior_step98_5_applicability": "YES; installation answer requires semantic review",
+      "prior_step98_5_judgment": "Standalone cmake --install command was removed. Native pip build is documented; Python-only SPHINXSIM_BUILD_NATIVE=OFF cannot prove extension installation. Build configuration is absent from sealed selected sources; native install proof pending.",
+      "review_status": "SCIENTIFICALLY_SUPPORTABLE_DRAFT_NOT_ACTIVATED",
+      "root_parent_requirements": [
+        {
+          "contains_all": [
+            "cmake --install build-integrated --prefix"
+          ],
+          "path": "repos/SPHinXsim/docs/installation-linux.md",
+          "section_title": null,
+          "symbol": null
+        }
+      ],
+      "source_evidence": {
+        "base": [
+          {
+            "git_blob": "5cb7a2f949ce568425900327f098439ff3e394f2",
+            "path": "repos/SPHinXsim/docs/installation-linux.md",
+            "revision": "c4a98ca45496c5d617379f7c08d5053d49d6e20b",
+            "sha256": "14cb842456b0221e54e42d04a16dea1e1000fec07ed54bbbda37fca9921261f9",
+            "supporting_passages": [
+              {
+                "line": 79,
+                "text": "cmake --install build-integrated --prefix \"$(python3 -c 'import sys; print(sys.prefix)')\""
+              }
+            ]
+          }
+        ],
+        "target": [
+          {
+            "git_blob": "d441fb5b6c8f69ab3c85d8be1196a8159dd25e9c",
+            "path": "repos/SPHinXsim/docs/installation-linux.md",
+            "revision": "13475c6834d4cac1e90267f7d5e5ad066c5af2f7",
+            "sha256": "52a9f5d23cd9b0ad0045625bee7a55d3e21162ebe932406155654d731fd89cf7",
+            "supporting_passages": [
+              {
+                "line": 51,
+                "text": "### Option A: Single-Step `pip install` (Recommended)"
+              },
+              {
+                "line": 56,
+                "text": "CMAKE_ARGS=\"-D CMAKE_TOOLCHAIN_FILE=$(pwd)/../vcpkg/scripts/buildsystems/vcpkg.cmake\" \\"
+              },
+              {
+                "line": 57,
+                "text": "python3 -m pip install -v -e \".[dev,cad,chatbot,mcp,results,rl,visualization]\""
+              },
+              {
+                "line": 64,
+                "text": "CMAKE_ARGS=\"-D CMAKE_TOOLCHAIN_FILE=$(pwd)/../vcpkg/scripts/buildsystems/vcpkg.cmake -D SPHINXSIM_BUILD_JOBS=4\" \\"
+              },
+              {
+                "line": 65,
+                "text": "python3 -m pip install -v -e \".[dev,cad,chatbot,mcp,results,rl,visualization]\""
+              },
+              {
+                "line": 73,
+                "text": "  -D CMAKE_TOOLCHAIN_FILE=\"$(pwd)/../vcpkg/scripts/buildsystems/vcpkg.cmake\" \\"
+              }
+            ]
+          }
+        ]
+      },
+      "successful_hit_semantics": "Same question-level answer coverage; exact source representation changed"
+    },
+    {
+      "additional_observed_retrieval_difficulty_from_conjunction": false,
+      "approval": "PENDING_EXPLICIT_APPROVAL",
+      "candidate_requirements": [
+        {
+          "contains_all": [
+            "`cl` is not found",
+            "x64 VS 2022 Developer Shell",
+            "rerun configure"
+          ],
+          "path": "repos/SPHinXsim/docs/installation-windows.md",
+          "section_title": "Troubleshooting",
+          "symbol": null
+        }
+      ],
+      "change_classification": "REPRESENTATIONAL",
+      "equivalent_question_level_scientific_evidence": true,
+      "final_review_applicability": "YES; reviewed question-level evidence, not successful target runtime execution",
+      "full_upstream_runtime_install_or_render": "NOT EXECUTED",
+      "id": "DOC-Q27",
+      "necessary_question_evidence_removed": false,
+      "original_question": "What should I do if cl is not found when building SPHinXsim on Windows?",
+      "original_reference": {
+        "critical": false,
+        "id": "DOC-Q27",
+        "rationale": "Question-specific evidence; inherited failure remains diagnostic and counts against quality floors.",
+        "requirements": [
+          {
+            "contains_all": [
+              "`cl` is not found",
+              "Visual Studio developer shell"
+            ],
+            "path": "repos/SPHinXsim/docs/installation-windows.md",
+            "section_title": "Notes",
+            "symbol": null
+          }
+        ]
+      },
+      "preserves_question_intent": true,
+      "prior_step98_5_applicability": "YES",
+      "prior_step98_5_judgment": "Notes renamed Troubleshooting; Visual Studio developer shell specialized to x64 VS 2022 Developer Shell. Same missing-cl remedy, not a claim that a real Windows build passed.",
+      "review_status": "SCIENTIFICALLY_SUPPORTABLE_DRAFT_NOT_ACTIVATED",
+      "root_parent_requirements": [
+        {
+          "contains_all": [
+            "`cl` is not found",
+            "Visual Studio developer shell"
+          ],
+          "path": "repos/SPHinXsim/docs/installation-windows.md",
+          "section_title": "Notes",
+          "symbol": null
+        }
+      ],
+      "source_evidence": {
+        "base": [
+          {
+            "git_blob": "009b4676c28aa6e0412f779858611153e49d6172",
+            "path": "repos/SPHinXsim/docs/installation-windows.md",
+            "revision": "c4a98ca45496c5d617379f7c08d5053d49d6e20b",
+            "sha256": "0ee86a574452af1f26cc8c4117e55d1b1206a1c85dba44c49bf4ad94ffd936df",
+            "supporting_passages": [
+              {
+                "line": 118,
+                "text": "## Notes"
+              },
+              {
+                "line": 120,
+                "text": "- If `cl` is not found, reopen a Visual Studio developer shell and rerun configure."
+              }
+            ]
+          }
+        ],
+        "target": [
+          {
+            "git_blob": "f0bebb72dc702c000e723b20d173480dfc071c0f",
+            "path": "repos/SPHinXsim/docs/installation-windows.md",
+            "revision": "13475c6834d4cac1e90267f7d5e5ad066c5af2f7",
+            "sha256": "78129a964d207b1855ffcec4562710c157ba72c19434d3b2671780d68817406e",
+            "supporting_passages": [
+              {
+                "line": 96,
+                "text": "## Troubleshooting"
+              },
+              {
+                "line": 98,
+                "text": "* If `cl` is not found, reopen an x64 VS 2022 Developer Shell and rerun configure."
+              }
+            ]
+          }
+        ]
+      },
+      "successful_hit_semantics": "Same question-level answer coverage; exact source representation changed"
+    },
+    {
+      "additional_observed_retrieval_difficulty_from_conjunction": false,
+      "approval": "PENDING_EXPLICIT_APPROVAL",
+      "candidate_requirements": [
+        {
+          "contains_all": [
+            "CMAKE_TOOLCHAIN_FILE",
+            "python3 -m pip install -v -e \".[dev,cad,chatbot,mcp,results,rl,visualization]\""
+          ],
+          "path": "repos/SPHinXsim/docs/installation-macos.md",
+          "section_title": "Option A: Single-Step `pip install` (Recommended)",
+          "symbol": null
+        }
+      ],
+      "change_classification": "SEMANTIC",
+      "equivalent_question_level_scientific_evidence": true,
+      "final_review_applicability": "YES; reviewed question-level evidence, not successful target runtime execution",
+      "full_upstream_runtime_install_or_render": "NOT EXECUTED",
+      "id": "DOC-Q28",
+      "necessary_question_evidence_removed": false,
+      "new_installation_evidence": "Exact base/target pyproject, CMake native install targets and wheel-smoke CI definitions inspected; base CI reports successful install/import; target exact-head native CI success not established.",
+      "original_question": "How do I install compiled SPHinXsim extensions into the active Python environment on macOS?",
+      "original_reference": {
+        "critical": false,
+        "id": "DOC-Q28",
+        "rationale": "Require the installation command asked for, rather than adjacent memory/parallel-build advice co-located in the retained chunk.",
+        "requirements": [
+          {
+            "contains_all": [
+              "cmake --install build-integrated --prefix"
+            ],
+            "path": "repos/SPHinXsim/docs/installation-macos.md",
+            "section_title": null,
+            "symbol": null
+          }
+        ]
+      },
+      "preserves_question_intent": true,
+      "prior_step98_5_applicability": "YES; installation answer requires semantic review",
+      "prior_step98_5_judgment": "Same native installation uncertainty as Linux; actual macOS build/install behavior is not established by adjacent Python-layer installation commands.",
+      "review_status": "SCIENTIFICALLY_SUPPORTABLE_DRAFT_NOT_ACTIVATED",
+      "root_parent_requirements": [
+        {
+          "contains_all": [
+            "cmake --install build-integrated --prefix"
+          ],
+          "path": "repos/SPHinXsim/docs/installation-macos.md",
+          "section_title": null,
+          "symbol": null
+        }
+      ],
+      "source_evidence": {
+        "base": [
+          {
+            "git_blob": "9bae8da53a6796529c750553c2604b3a239cae96",
+            "path": "repos/SPHinXsim/docs/installation-macos.md",
+            "revision": "c4a98ca45496c5d617379f7c08d5053d49d6e20b",
+            "sha256": "d59de58db7ed45f49d4e00adca81d9de72c07fe384052df35005602d1f044fd7",
+            "supporting_passages": [
+              {
+                "line": 77,
+                "text": "cmake --install build-integrated --prefix \"$(python3 -c 'import sys; print(sys.prefix)')\""
+              }
+            ]
+          }
+        ],
+        "target": [
+          {
+            "git_blob": "3387cc59089b6fc46fa545b0d1992c8fb7e113a0",
+            "path": "repos/SPHinXsim/docs/installation-macos.md",
+            "revision": "13475c6834d4cac1e90267f7d5e5ad066c5af2f7",
+            "sha256": "e984a1e4ba82c6a0b7755dfb2fc6065c51625698629e8a17a8fc5e98e99cf240",
+            "supporting_passages": [
+              {
+                "line": 42,
+                "text": "### Option A: Single-Step `pip install` (Recommended)"
+              },
+              {
+                "line": 45,
+                "text": "CMAKE_ARGS=\"-D CMAKE_TOOLCHAIN_FILE=$(pwd)/../vcpkg/scripts/buildsystems/vcpkg.cmake\" \\"
+              },
+              {
+                "line": 46,
+                "text": "python3 -m pip install -v -e \".[dev,cad,chatbot,mcp,results,rl,visualization]\""
+              },
+              {
+                "line": 53,
+                "text": "CMAKE_ARGS=\"-D CMAKE_TOOLCHAIN_FILE=$(pwd)/../vcpkg/scripts/buildsystems/vcpkg.cmake -D SPHINXSIM_BUILD_JOBS=4\" \\"
+              },
+              {
+                "line": 54,
+                "text": "python3 -m pip install -v -e \".[dev,cad,chatbot,mcp,results,rl,visualization]\""
+              },
+              {
+                "line": 61,
+                "text": "  -D CMAKE_TOOLCHAIN_FILE=\"$(pwd)/../vcpkg/scripts/buildsystems/vcpkg.cmake\" \\"
+              }
+            ]
+          }
+        ]
+      },
+      "successful_hit_semantics": "Same question-level answer coverage; exact source representation changed"
+    },
+    {
+      "additional_observed_retrieval_difficulty_from_conjunction": false,
+      "approval": "PENDING_EXPLICIT_APPROVAL",
+      "candidate_requirements": [
+        {
+          "contains_all": [
+            "| `tests/test_ollama_llm.py`, `tests/test_openai_llm.py`, `tests/test_nvidia_nim_llm.py` | Provider adapter unit tests | Mocked | Mocked |",
+            "| `tests/test_ollama_llm_integration.py` | Live Ollama inference | Runs when Ollama is reachable | Skipped |",
+            "| `examples/test_nlp_to_simulation.py` | End-to-end NLP-to-simulation example | Mocked + live Ollama when available | Mocked only |"
+          ],
+          "path": "repos/SPHinXsim/docs/llm-testing.md",
+          "section_title": "LLM Test Matrix",
+          "symbol": null
+        }
+      ],
+      "change_classification": "STRUCTURAL",
+      "equivalent_question_level_scientific_evidence": true,
+      "final_review_applicability": "YES; reviewed question-level evidence, not successful target runtime execution",
+      "full_upstream_runtime_install_or_render": "NOT EXECUTED",
+      "id": "DOC-Q35",
+      "necessary_question_evidence_removed": false,
+      "original_question": "Which SPHinXsim LLM tests use mocks and which require live Ollama locally or in CI?",
+      "original_reference": {
+        "critical": false,
+        "id": "DOC-Q35",
+        "rationale": "Question-specific evidence; inherited failure remains diagnostic and counts against quality floors.",
+        "requirements": [
+          {
+            "contains_all": [
+              "| `tests/test_ollama_llm.py` | Mocked only | Mocked only |",
+              "| `tests/test_ollama_llm_integration.py` | Live Ollama when available, otherwise skipped | Skipped |",
+              "| `examples/test_nlp_to_simulation.py` | Mocked case plus live Ollama case when available | Mocked case only, live Ollama skipped |"
+            ],
+            "path": "repos/SPHinXsim/docs/llm-testing.md",
+            "section_title": null,
+            "symbol": null
+          }
+        ]
+      },
+      "preserves_question_intent": true,
+      "prior_step98_5_applicability": "YES",
+      "prior_step98_5_judgment": "Exact old rows regrouped into provider test matrix. Mock HTTP unit tests and CI/unreachable live skip guards independently inspected. Native example additionally skips when core unavailable; documented matrix describes provider mode, not unconditional execution.",
+      "review_status": "SCIENTIFICALLY_SUPPORTABLE_DRAFT_NOT_ACTIVATED",
+      "root_parent_requirements": [
+        {
+          "contains_all": [
+            "| `tests/test_ollama_llm.py` | Mocked only | Mocked only |",
+            "| `tests/test_ollama_llm_integration.py` | Live Ollama when available, otherwise skipped | Skipped |",
+            "| `examples/test_nlp_to_simulation.py` | Mocked case plus live Ollama case when available | Mocked case only, live Ollama skipped |"
+          ],
+          "path": "repos/SPHinXsim/docs/llm-testing.md",
+          "section_title": null,
+          "symbol": null
+        }
+      ],
+      "source_evidence": {
+        "base": [
+          {
+            "git_blob": "2cfa2c795cff46c4721298c506f913cfe42372b9",
+            "path": "repos/SPHinXsim/docs/llm-testing.md",
+            "revision": "c4a98ca45496c5d617379f7c08d5053d49d6e20b",
+            "sha256": "b33231223f898a6bf9b74551c3934f48f4d2a23ea675d2aea1aa9ea0cca981ea",
+            "supporting_passages": [
+              {
+                "line": 9,
+                "text": "| `tests/test_ollama_llm.py` | Mocked only | Mocked only |"
+              },
+              {
+                "line": 10,
+                "text": "| `tests/test_ollama_llm_integration.py` | Live Ollama when available, otherwise skipped | Skipped |"
+              },
+              {
+                "line": 11,
+                "text": "| `examples/test_nlp_to_simulation.py` | Mocked case plus live Ollama case when available | Mocked case only, live Ollama skipped |"
+              }
+            ]
+          }
+        ],
+        "target": [
+          {
+            "git_blob": "db3290cfa17b50019775ea4fa7a4e30a392d444e",
+            "path": "repos/SPHinXsim/docs/llm-testing.md",
+            "revision": "13475c6834d4cac1e90267f7d5e5ad066c5af2f7",
+            "sha256": "a9261b9ca5eb16581478d6ca1e880f424b161909d95f59a00b62019c94c58a7a",
+            "supporting_passages": [
+              {
+                "line": 49,
+                "text": "## LLM Test Matrix"
+              },
+              {
+                "line": 57,
+                "text": "| `tests/test_ollama_llm.py`, `tests/test_openai_llm.py`, `tests/test_nvidia_nim_llm.py` | Provider adapter unit tests | Mocked | Mocked |"
+              },
+              {
+                "line": 58,
+                "text": "| `tests/test_ollama_llm_integration.py` | Live Ollama inference | Runs when Ollama is reachable | Skipped |"
+              },
+              {
+                "line": 59,
+                "text": "| `examples/test_nlp_to_simulation.py` | End-to-end NLP-to-simulation example | Mocked + live Ollama when available | Mocked only |"
+              }
+            ]
+          }
+        ]
+      },
+      "successful_hit_semantics": "Same question-level answer coverage; exact source representation changed"
+    },
+    {
+      "additional_observed_retrieval_difficulty_from_conjunction": false,
+      "approval": "PENDING_EXPLICIT_APPROVAL",
+      "candidate_requirements": [
+        {
+          "contains_all": [
+            "`sphinxsim validate [FILE]`",
+            "`config.json` (default)"
+          ],
+          "path": "repos/SPHinXsim/docs/cli-usage.md",
+          "section_title": "Templates, Backup & Validation",
+          "symbol": null
+        },
+        {
+          "contains_all": [
+            "_load_config"
+          ],
+          "path": "repos/SPHinXsim/sphinxsim/cli.py",
+          "section_title": null,
+          "symbol": "cmd_validate"
+        }
+      ],
+      "change_classification": "STRUCTURAL",
+      "equivalent_question_level_scientific_evidence": true,
+      "final_review_applicability": "YES; reviewed question-level evidence, not successful target runtime execution",
+      "full_upstream_runtime_install_or_render": "NOT EXECUTED",
+      "id": "C-21",
+      "necessary_question_evidence_removed": false,
+      "original_question": "What does the CLI guide say about Validate and which source handler performs it?",
+      "original_reference": {
+        "critical": false,
+        "id": "C-21",
+        "rationale": "Question-specific evidence; inherited failure remains diagnostic and counts against quality floors.",
+        "requirements": [
+          {
+            "contains_all": [],
+            "path": "repos/SPHinXsim/docs/cli-usage.md",
+            "section_title": "Validate",
+            "symbol": null
+          },
+          {
+            "contains_all": [
+              "_load_config"
+            ],
+            "path": "repos/SPHinXsim/sphinxsim/cli.py",
+            "section_title": null,
+            "symbol": "cmd_validate"
+          }
+        ]
+      },
+      "preserves_question_intent": true,
+      "prior_step98_5_applicability": "YES",
+      "prior_step98_5_judgment": "Validate row moved to Templates, Backup & Validation. cmd_validate remains identical AST and calls _load_config before return; unchanged handler predicate retained.",
+      "review_status": "SCIENTIFICALLY_SUPPORTABLE_DRAFT_NOT_ACTIVATED",
+      "root_parent_requirements": [
+        {
+          "contains_all": [],
+          "path": "repos/SPHinXsim/docs/cli-usage.md",
+          "section_title": "Validate",
+          "symbol": null
+        },
+        {
+          "contains_all": [
+            "_load_config"
+          ],
+          "path": "repos/SPHinXsim/sphinxsim/cli.py",
+          "section_title": null,
+          "symbol": "cmd_validate"
+        }
+      ],
+      "source_evidence": {
+        "base": [
+          {
+            "git_blob": "e2d96e98163fa966c471f00b8043e31daa8132a2",
+            "path": "repos/SPHinXsim/docs/cli-usage.md",
+            "revision": "c4a98ca45496c5d617379f7c08d5053d49d6e20b",
+            "sha256": "71ba17a469d0e03e0622030396f0d691e7cf5a53dc2c804a832c872c80ee8aee",
+            "supporting_passages": [
+              {
+                "line": 193,
+                "text": "### Validate"
+              }
+            ]
+          },
+          {
+            "git_blob": "a6a686c7b4c15f93dbe73f25d412eb3095998589",
+            "path": "repos/SPHinXsim/sphinxsim/cli.py",
+            "revision": "c4a98ca45496c5d617379f7c08d5053d49d6e20b",
+            "sha256": "29be7141dcf700d2f4b648829019680b89d6d827e6481f5ea52370f66a0b5528",
+            "supporting_passages": [
+              {
+                "line": 83,
+                "text": "def _load_config(path: Path) -> Tuple[SimulationConfig | None, int]:"
+              },
+              {
+                "line": 244,
+                "text": "    config, rc = _load_config(config_path)"
+              },
+              {
+                "line": 334,
+                "text": "    config, rc = _load_config(Path(args.config_file))"
+              },
+              {
+                "line": 385,
+                "text": "    config, rc = _load_config(config_path)"
+              },
+              {
+                "line": 509,
+                "text": "    config, rc = _load_config(config_path)"
+              },
+              {
+                "line": 616,
+                "text": "    cfg, rc = _load_config(config_path)"
+              },
+              {
+                "line": 791,
+                "text": "            cfg, rc = _load_config(config_path)"
+              },
+              {
+                "line": 891,
+                "text": "            cfg, rc = _load_config(config_path)"
+              },
+              {
+                "line": 926,
+                "text": "            cfg, rc = _load_config(config_path)"
+              },
+              {
+                "line": 980,
+                "text": "            cfg, rc = _load_config(config_path)"
+              }
+            ]
+          }
+        ],
+        "target": [
+          {
+            "git_blob": "365629b846aa8fd0d323c867a86f6f0c9d8ee55b",
+            "path": "repos/SPHinXsim/docs/cli-usage.md",
+            "revision": "13475c6834d4cac1e90267f7d5e5ad066c5af2f7",
+            "sha256": "afda6d8608b211f7228b81a4f863a49a6aa8c6b35ccfc5e3b8664a119e2a702f",
+            "supporting_passages": [
+              {
+                "line": 69,
+                "text": "### Templates, Backup & Validation"
+              },
+              {
+                "line": 75,
+                "text": "| `sphinxsim validate [FILE]` | Validate `config.json` (default) against `SimulationConfig` and `sphinxsim.runtime.physics`. |"
+              }
+            ]
+          },
+          {
+            "git_blob": "d390da881d964cbfb053dd31c1d49fcfacf4e681",
+            "path": "repos/SPHinXsim/sphinxsim/cli.py",
+            "revision": "13475c6834d4cac1e90267f7d5e5ad066c5af2f7",
+            "sha256": "c0559b42b7c6bb6d424000451d98ceb8592c993df239a2b04fb5f57649e658d8",
+            "supporting_passages": [
+              {
+                "line": 84,
+                "text": "def _load_config(path: Path) -> Tuple[SimulationConfig | None, int]:"
+              },
+              {
+                "line": 286,
+                "text": "    config, rc = _load_config(config_path)"
+              },
+              {
+                "line": 376,
+                "text": "    config, rc = _load_config(Path(args.config_file))"
+              },
+              {
+                "line": 427,
+                "text": "    config, rc = _load_config(config_path)"
+              },
+              {
+                "line": 555,
+                "text": "    config, rc = _load_config(config_path)"
+              },
+              {
+                "line": 1056,
+                "text": "    cfg, rc = _load_config(config_path)"
+              },
+              {
+                "line": 1237,
+                "text": "        cfg_obj, rc_init = _load_config(initial_cfg)"
+              },
+              {
+                "line": 1454,
+                "text": "            cfg, rc = _load_config(candidate_path)"
+              },
+              {
+                "line": 1562,
+                "text": "            cfg, rc = _load_config(config_path)"
+              },
+              {
+                "line": 1659,
+                "text": "            cfg, rc = _load_config(config_path)"
+              },
+              {
+                "line": 1746,
+                "text": "            cfg, rc = _load_config(config_path)"
+              }
+            ]
+          }
+        ]
+      },
+      "successful_hit_semantics": "Same question-level answer coverage; exact source representation changed"
+    },
+    {
+      "additional_observed_retrieval_difficulty_from_conjunction": false,
+      "approval": "PENDING_EXPLICIT_APPROVAL",
+      "candidate_requirements": [
+        {
+          "contains_all": [
+            "CMAKE_TOOLCHAIN_FILE",
+            "python3 -m pip install -v -e \".[dev,cad,chatbot,mcp,results,rl,visualization]\""
+          ],
+          "path": "repos/SPHinXsim/docs/installation-linux.md",
+          "section_title": "Option A: Single-Step `pip install` (Recommended)",
+          "symbol": null
+        },
+        {
+          "contains_all": [
+            "importlib.import_module"
+          ],
+          "path": "repos/SPHinXsim/sphinxsim/bindings/loader.py",
+          "section_title": null,
+          "symbol": null
+        }
+      ],
+      "change_classification": "SEMANTIC",
+      "equivalent_question_level_scientific_evidence": true,
+      "final_review_applicability": "YES; reviewed question-level evidence, not successful target runtime execution",
+      "full_upstream_runtime_install_or_render": "NOT EXECUTED",
+      "id": "C-23",
+      "necessary_question_evidence_removed": false,
+      "new_installation_evidence": "Exact base/target pyproject, CMake native install targets and wheel-smoke CI definitions inspected; base CI reports successful install/import; target exact-head native CI success not established.",
+      "original_question": "How does the Linux installation guide install extensions and how does the Python loader search dimension-specific modules?",
+      "original_reference": {
+        "critical": false,
+        "id": "C-23",
+        "rationale": "Question-specific evidence; inherited failure remains diagnostic and counts against quality floors.",
+        "requirements": [
+          {
+            "contains_all": [
+              "cmake --install"
+            ],
+            "path": "repos/SPHinXsim/docs/installation-linux.md",
+            "section_title": null,
+            "symbol": null
+          },
+          {
+            "contains_all": [
+              "importlib.import_module"
+            ],
+            "path": "repos/SPHinXsim/sphinxsim/bindings/loader.py",
+            "section_title": null,
+            "symbol": null
+          }
+        ]
+      },
+      "preserves_question_intent": true,
+      "prior_step98_5_applicability": "YES; installation answer requires semantic review",
+      "prior_step98_5_judgment": "Linux installation evidence changed; loader source is byte-identical, retaining importlib.import_module. Correct loader half does not discharge installation half.",
+      "review_status": "SCIENTIFICALLY_SUPPORTABLE_DRAFT_NOT_ACTIVATED",
+      "root_parent_requirements": [
+        {
+          "contains_all": [
+            "cmake --install"
+          ],
+          "path": "repos/SPHinXsim/docs/installation-linux.md",
+          "section_title": null,
+          "symbol": null
+        },
+        {
+          "contains_all": [
+            "importlib.import_module"
+          ],
+          "path": "repos/SPHinXsim/sphinxsim/bindings/loader.py",
+          "section_title": null,
+          "symbol": null
+        }
+      ],
+      "source_evidence": {
+        "base": [
+          {
+            "git_blob": "5cb7a2f949ce568425900327f098439ff3e394f2",
+            "path": "repos/SPHinXsim/docs/installation-linux.md",
+            "revision": "c4a98ca45496c5d617379f7c08d5053d49d6e20b",
+            "sha256": "14cb842456b0221e54e42d04a16dea1e1000fec07ed54bbbda37fca9921261f9",
+            "supporting_passages": [
+              {
+                "line": 79,
+                "text": "cmake --install build-integrated --prefix \"$(python3 -c 'import sys; print(sys.prefix)')\""
+              }
+            ]
+          },
+          {
+            "git_blob": "6185b4319b999acfce0c8a4fa88118fa18f239e7",
+            "path": "repos/SPHinXsim/sphinxsim/bindings/loader.py",
+            "revision": "c4a98ca45496c5d617379f7c08d5053d49d6e20b",
+            "sha256": "7a634c126d8929cc1e5ad0db9a484a759e25c63f0ae5c32f037995a899095ee9",
+            "supporting_passages": [
+              {
+                "line": 87,
+                "text": "            return importlib.import_module(module_name)"
+              },
+              {
+                "line": 120,
+                "text": "            return importlib.import_module(module_name)"
+              }
+            ]
+          }
+        ],
+        "target": [
+          {
+            "git_blob": "d441fb5b6c8f69ab3c85d8be1196a8159dd25e9c",
+            "path": "repos/SPHinXsim/docs/installation-linux.md",
+            "revision": "13475c6834d4cac1e90267f7d5e5ad066c5af2f7",
+            "sha256": "52a9f5d23cd9b0ad0045625bee7a55d3e21162ebe932406155654d731fd89cf7",
+            "supporting_passages": [
+              {
+                "line": 51,
+                "text": "### Option A: Single-Step `pip install` (Recommended)"
+              },
+              {
+                "line": 56,
+                "text": "CMAKE_ARGS=\"-D CMAKE_TOOLCHAIN_FILE=$(pwd)/../vcpkg/scripts/buildsystems/vcpkg.cmake\" \\"
+              },
+              {
+                "line": 57,
+                "text": "python3 -m pip install -v -e \".[dev,cad,chatbot,mcp,results,rl,visualization]\""
+              },
+              {
+                "line": 64,
+                "text": "CMAKE_ARGS=\"-D CMAKE_TOOLCHAIN_FILE=$(pwd)/../vcpkg/scripts/buildsystems/vcpkg.cmake -D SPHINXSIM_BUILD_JOBS=4\" \\"
+              },
+              {
+                "line": 65,
+                "text": "python3 -m pip install -v -e \".[dev,cad,chatbot,mcp,results,rl,visualization]\""
+              },
+              {
+                "line": 73,
+                "text": "  -D CMAKE_TOOLCHAIN_FILE=\"$(pwd)/../vcpkg/scripts/buildsystems/vcpkg.cmake\" \\"
+              }
+            ]
+          },
+          {
+            "git_blob": "6185b4319b999acfce0c8a4fa88118fa18f239e7",
+            "path": "repos/SPHinXsim/sphinxsim/bindings/loader.py",
+            "revision": "13475c6834d4cac1e90267f7d5e5ad066c5af2f7",
+            "sha256": "7a634c126d8929cc1e5ad0db9a484a759e25c63f0ae5c32f037995a899095ee9",
+            "supporting_passages": [
+              {
+                "line": 87,
+                "text": "            return importlib.import_module(module_name)"
+              },
+              {
+                "line": 120,
+                "text": "            return importlib.import_module(module_name)"
+              }
+            ]
+          }
+        ]
+      },
+      "successful_hit_semantics": "Same question-level answer coverage; exact source representation changed"
+    }
+  ],
+  "schema_version": 1,
+  "scope": "Offline reviewed endpoints; future reuse uses proposed per-question dependency guards, not commit-pair-only document copies",
+  "source_pairs": {
+    "candidate": {
+      "SPHinXsim": "13475c6834d4cac1e90267f7d5e5ad066c5af2f7",
+      "SPHinXsys": "c13c78b6304acbf22f9263c72ebf0037969b6c94"
+    },
+    "root_and_parent": {
+      "SPHinXsim": "c4a98ca45496c5d617379f7c08d5053d49d6e20b",
+      "SPHinXsys": "64d6069f7469c4171f7807e7e3118a6d7dee06a5"
+    }
+  },
+  "status": "NOT_ACTIVE_NOT_APPROVED"
+}

@@ -1,0 +1,234 @@
+{
+  "base_document_sha256": "df325c7f6cabc55b199ddfb1862c55749271a1c3f02a42252f4d533136c41186",
+  "example_dependency_scopes": {
+    "C-21": [
+      "docs/cli-usage.md Validate description",
+      "cmd_validate and _load_config behavior (conservative cli.py hash guard)"
+    ],
+    "DOC-Q02": [
+      "docs/index.md exact architecture section",
+      "reviewed schema/native bridge explanation; one evidence chunk at each endpoint"
+    ],
+    "installation": [
+      "platform installation guide",
+      "pyproject.toml backend and definitions",
+      "root CMake native options/install targets",
+      "loader search behavior",
+      "existing wheel-smoke definition as corroboration, not executed success"
+    ]
+  },
+  "guards": {
+    "changed_file": "A changed file does not grant applicability merely because old literals still match. If required meaning or dependent behavior could change, require review. Exact safe movement is only allowed if already authorized by the reviewed guard policy.",
+    "comparison": "Reference judgments establish question-level evidence equivalence; guard checks are exact verified identity/content checks, never fuzzy matching or score/rank selection.",
+    "critical": "Critical evidence-unit correspondence and safeguard semantics must remain exact; no silent critical overlay or split-unit loss waiver.",
+    "domain": "Existing evidence.validate still checks question IDs, requirement domain and predicates; official primary denominators remain 84 and 40.",
+    "external_behavior": "Dependency guards cover the declared documentary/implementation claim; they do not prove successful compilation, ABI compatibility or availability of external dependencies.",
+    "historical": "Original Root and all historical evaluations remain pinned to their recorded original reference revision and observations.",
+    "unchanged_scope": "First implementation may conservatively compare full declared dependency-file hashes; optional Q1 passage movement requires unique exact mapped bytes, retained locator semantics and full coverage, with unchanged required behavior dependencies.",
+    "unknown": "Invalid/review-required references remain unknown in full populations and existing mapping budgets; no automatic omission or pass."
+  },
+  "inputs": [
+    "immutable original reference document",
+    "explicitly approved per-question successor overlay (pinned hash)",
+    "verified source identity/tree/blob view for this evaluated subject",
+    "existing Q1 applicability/coverage observations (diagnostic, not approval)"
+  ],
+  "kind": "STEP98_6_APPLICABILITY_INTERFACE_DESIGN_ONLY_V1",
+  "outputs": [
+    "effective references for each of Root, Parent and Candidate",
+    "effective document digest and per-question reference revision",
+    "applicability status, exact source/dependency proof identities, Q1 evidence digest",
+    "unchanged full population observations using existing evidence.outcomes and quality.decision"
+  ],
+  "reference_successors": [
+    {
+      "approval": "PENDING_EXPLICIT_APPROVAL",
+      "question_id": "DOC-Q01",
+      "requirements": [
+        {
+          "contains_all": [
+            "`sphinxsim generate \"DESC\" [-o FILE]`",
+            "Generate a new validated `SimulationConfig`"
+          ],
+          "path": "repos/SPHinXsim/docs/cli-usage.md",
+          "section_title": "AI Authoring & Agentic Turns",
+          "symbol": null
+        },
+        {
+          "contains_all": [
+            "`sphinxsim validate [FILE]`",
+            "`config.json` (default)"
+          ],
+          "path": "repos/SPHinXsim/docs/cli-usage.md",
+          "section_title": "Templates, Backup & Validation",
+          "symbol": null
+        }
+      ],
+      "supersedes_reference_sha256": "6d31e3d1ae9491bdd115eaf5ea372b4144d54f84ad7dee97fce0ab8a92524f38"
+    },
+    {
+      "approval": "PENDING_EXPLICIT_APPROVAL",
+      "question_id": "DOC-Q02",
+      "requirements": [
+        {
+          "contains_all": [
+            "# Pydantic SimulationConfig schemas",
+            "# C++ simulation builders bridging JSON to SPHinXsys"
+          ],
+          "path": "repos/SPHinXsim/docs/index.md",
+          "section_title": "Repository Architecture",
+          "symbol": null
+        }
+      ],
+      "supersedes_reference_sha256": "a0c5d063eb458680611a93a57f77ae6a3e2d2fa54f185ea37dea1eda9d044587"
+    },
+    {
+      "approval": "PENDING_EXPLICIT_APPROVAL",
+      "question_id": "DOC-Q07",
+      "requirements": [
+        {
+          "contains_all": [
+            "getShapeBounds()",
+            "axis-aligned bounds for constituent sub-shapes"
+          ],
+          "path": "repos/SPHinXsim/docs/visualization.md",
+          "section_title": "Two-Tier Geometry Strategy",
+          "symbol": null
+        }
+      ],
+      "supersedes_reference_sha256": "6025c32d933b43bf0651be5cc9cc4ebe16c1319e165d0edda9ec0a22623fe57a"
+    },
+    {
+      "approval": "PENDING_EXPLICIT_APPROVAL",
+      "question_id": "DOC-Q08",
+      "requirements": [
+        {
+          "contains_all": [
+            "CMAKE_TOOLCHAIN_FILE",
+            "python3 -m pip install -v -e \".[dev,cad,chatbot,mcp,results,rl,visualization]\""
+          ],
+          "path": "repos/SPHinXsim/docs/installation-linux.md",
+          "section_title": "Option A: Single-Step `pip install` (Recommended)",
+          "symbol": null
+        }
+      ],
+      "supersedes_reference_sha256": "6dfa8247afc146169b5a835e697b7bf230196cfbb52abebe9c1fda4b8bed6db1"
+    },
+    {
+      "approval": "PENDING_EXPLICIT_APPROVAL",
+      "question_id": "DOC-Q27",
+      "requirements": [
+        {
+          "contains_all": [
+            "`cl` is not found",
+            "x64 VS 2022 Developer Shell",
+            "rerun configure"
+          ],
+          "path": "repos/SPHinXsim/docs/installation-windows.md",
+          "section_title": "Troubleshooting",
+          "symbol": null
+        }
+      ],
+      "supersedes_reference_sha256": "0e4116ec38778760db9e5c34c4ea6c093dc21d57920b7418438985c33a83c821"
+    },
+    {
+      "approval": "PENDING_EXPLICIT_APPROVAL",
+      "question_id": "DOC-Q28",
+      "requirements": [
+        {
+          "contains_all": [
+            "CMAKE_TOOLCHAIN_FILE",
+            "python3 -m pip install -v -e \".[dev,cad,chatbot,mcp,results,rl,visualization]\""
+          ],
+          "path": "repos/SPHinXsim/docs/installation-macos.md",
+          "section_title": "Option A: Single-Step `pip install` (Recommended)",
+          "symbol": null
+        }
+      ],
+      "supersedes_reference_sha256": "438913e1072dba867aae5945af5b40a4db43fcf9997696a3a84fadc4a777f2b0"
+    },
+    {
+      "approval": "PENDING_EXPLICIT_APPROVAL",
+      "question_id": "DOC-Q35",
+      "requirements": [
+        {
+          "contains_all": [
+            "| `tests/test_ollama_llm.py`, `tests/test_openai_llm.py`, `tests/test_nvidia_nim_llm.py` | Provider adapter unit tests | Mocked | Mocked |",
+            "| `tests/test_ollama_llm_integration.py` | Live Ollama inference | Runs when Ollama is reachable | Skipped |",
+            "| `examples/test_nlp_to_simulation.py` | End-to-end NLP-to-simulation example | Mocked + live Ollama when available | Mocked only |"
+          ],
+          "path": "repos/SPHinXsim/docs/llm-testing.md",
+          "section_title": "LLM Test Matrix",
+          "symbol": null
+        }
+      ],
+      "supersedes_reference_sha256": "e86a03b8d10c73c9d8fb36a0c8cc0d48a353c5b4ff3640cc4468e41096d5397e"
+    },
+    {
+      "approval": "PENDING_EXPLICIT_APPROVAL",
+      "question_id": "C-21",
+      "requirements": [
+        {
+          "contains_all": [
+            "`sphinxsim validate [FILE]`",
+            "`config.json` (default)"
+          ],
+          "path": "repos/SPHinXsim/docs/cli-usage.md",
+          "section_title": "Templates, Backup & Validation",
+          "symbol": null
+        },
+        {
+          "contains_all": [
+            "_load_config"
+          ],
+          "path": "repos/SPHinXsim/sphinxsim/cli.py",
+          "section_title": null,
+          "symbol": "cmd_validate"
+        }
+      ],
+      "supersedes_reference_sha256": "000eddff1ee618cd1bfb9d8c960884b2a7cfddcddb2113d1d5d3382660de013c"
+    },
+    {
+      "approval": "PENDING_EXPLICIT_APPROVAL",
+      "question_id": "C-23",
+      "requirements": [
+        {
+          "contains_all": [
+            "CMAKE_TOOLCHAIN_FILE",
+            "python3 -m pip install -v -e \".[dev,cad,chatbot,mcp,results,rl,visualization]\""
+          ],
+          "path": "repos/SPHinXsim/docs/installation-linux.md",
+          "section_title": "Option A: Single-Step `pip install` (Recommended)",
+          "symbol": null
+        },
+        {
+          "contains_all": [
+            "importlib.import_module"
+          ],
+          "path": "repos/SPHinXsim/sphinxsim/bindings/loader.py",
+          "section_title": null,
+          "symbol": null
+        }
+      ],
+      "supersedes_reference_sha256": "6ac33db0952f02302684e60bc646ff2242eb477cf0941cdc81dedf18d8d0954b"
+    }
+  ],
+  "schema_version": 1,
+  "smallest_future_implementation": "After separate approval only: small per-question overlay selection/materialization boundary before existing evidence.outcomes, separate effective reference sets for Root/Parent/Candidate, plus an applicability receipt. Frozen Q1 and BM25 R2 remain unchanged. No general semantic oracle or recovery/deployment framework.",
+  "status": "NOT_IMPLEMENTED_NOT_APPROVED",
+  "statuses": {
+    "APPLICABLE_UNCHANGED": "Carry the same approved reference across arbitrary upstream commits only when its reviewed source/dependency guards are identical, predicate still resolves and corpus evidence units are complete. No new complete reference file per commit.",
+    "INVALIDATED_REFERENCE": "A required locator/literal is gone or its mapped scope is invalid; report failed applicability, never omit the question.",
+    "REVIEWED_SUCCESSOR": "Select only an explicitly approved per-question successor when all declared exact source/dependency guards match. It may persist across unrelated upstream commits.",
+    "REVIEW_REQUIRED": "Modified/removed/ambiguous/unsupported mapping, changed declared behavior dependency or missing evidence; do not infer semantic equivalence or auto-select a successor."
+  },
+  "successor_minimal_fields": [
+    "question_id",
+    "reference_revision",
+    "supersedes_reference_sha256",
+    "requirements",
+    "declared_source_and_behavior_dependency_guards",
+    "reviewed_old_new_evidence_unit_correspondence",
+    "scientific_review_rationale_and_explicit_approval_identity"
+  ]
+}

@@ -55,7 +55,10 @@ def validate(value,raw_pin,*,now=None):
          and re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+',value['repository'])
          and re.fullmatch('[0-9a-f]{40}',value['root_revision'])
          and re.fullmatch('[0-9a-f]{40}',value['genesis_sha']),'INVALID_AUTOMATIC_POLICY_DOMAIN')
-    need(type(value['max_generations']) is int and 1<=value['max_generations']<=8
+    # One implementation ceiling for validation and lineage traversal. The
+    # separately approved policy still selects a limit within this ceiling.
+    from .derived_parent_registry import MAX_GENERATIONS
+    need(type(value['max_generations']) is int and 1<=value['max_generations']<=MAX_GENERATIONS
          and type(value['max_advance_commits']) is int and 1<=value['max_advance_commits']<=4096,
          'INVALID_AUTOMATIC_BOUNDS')
     need(value['permissions']=={'construction':True,'admission':True,'publication':True,

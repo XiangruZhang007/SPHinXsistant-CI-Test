@@ -7,11 +7,13 @@ CONTRACT = 'AUTOMATIC_QUALITY_V3'
 MODES = ('combined', 'documentation_only')
 FIELDS = {'schema_version', 'kind', 'enabled', 'threshold_basis', 'floors_percent',
           'max_new_losses', 'max_anchor_losses', 'max_unknown_questions', 'critical_failures'}
+PRACTICAL_FIELDS = {'warnings', 'confirmed_regressions_only'}
 
 
 def validate(value, *, require_enabled=True):
-    evidence.need(isinstance(value, dict) and set(value) == FIELDS
-        and type(value['schema_version']) is int and value['schema_version'] == 1
+    practical = isinstance(value, dict) and value.get('schema_version') == 2
+    evidence.need(isinstance(value, dict) and set(value) == FIELDS | (PRACTICAL_FIELDS if practical else set())
+        and type(value['schema_version']) is int and value['schema_version'] in (1, 2)
         and value['kind'] == CONTRACT and type(value['enabled']) is bool
         and (value['enabled'] or not require_enabled)
         and value['threshold_basis'] == 'ENGINEERING_ACCEPTANCE_NOT_VALIDATED_PERFORMANCE'
@@ -19,16 +21,34 @@ def validate(value, *, require_enabled=True):
         'INVALID_QUALITY_V3_POLICY')
     for name in ('floors_percent', 'max_new_losses', 'max_anchor_losses'):
         evidence.need(isinstance(value[name], dict) and set(value[name]) == set(MODES), 'INVALID_V3_MODES')
-        for row in value[name].values():
+        for mode, row in value[name].items():
             evidence.need(isinstance(row, dict) and set(row) == {'5', '10'}
-                and all(type(x) is int and 0 <= x <= (100 if name == 'floors_percent' else 2)
+                and all(type(x) is int and 0 <= x <= (100 if name == 'floors_percent' else
+                        (84 if mode == 'combined' else 40) if practical else 2)
                         for x in row.values()), 'INVALID_V3_THRESHOLD')
             if name == 'floors_percent':
                 evidence.need(0 < row['5'] <= row['10'], 'INVALID_V3_FLOOR')
     evidence.need(isinstance(value['max_unknown_questions'], dict)
         and set(value['max_unknown_questions']) == set(MODES)
-        and all(type(x) is int and 0 <= x <= 2 for x in value['max_unknown_questions'].values()),
+        and all(type(x) is int and 0 <= x <= ((84 if mode == 'combined' else 40) if practical else 2)
+                for mode, x in value['max_unknown_questions'].items()),
         'INVALID_V3_UNKNOWN_BUDGET')
+    if practical:
+        evidence.need(value['confirmed_regressions_only'] is True, 'INVALID_PRACTICAL_COMPARISON')
+        preferences = value['warnings']
+        evidence.need(isinstance(preferences, dict) and set(preferences) ==
+            {'floors_percent', 'max_new_losses', 'max_anchor_losses', 'max_unknown_questions'},
+            'INVALID_PRACTICAL_WARNINGS')
+        preferred = {**{k:v for k,v in value.items() if k in FIELDS},
+                     **preferences, 'schema_version':1}
+        validate(preferred, require_enabled=require_enabled)
+        for mode in MODES:
+            evidence.need(value['max_unknown_questions'][mode] >= preferences['max_unknown_questions'][mode],
+                          'INVALID_PRACTICAL_WARNINGS')
+            for k in ('5','10'):
+                evidence.need(value['floors_percent'][mode][k] <= preferences['floors_percent'][mode][k]
+                    and all(value[name][mode][k] >= preferences[name][mode][k]
+                            for name in ('max_new_losses','max_anchor_losses')), 'INVALID_PRACTICAL_WARNINGS')
     return value
 
 
@@ -73,7 +93,7 @@ def critical_coverage(row):
     return None if unknown else [r['coverage'] for r in requirements]
 
 
-def decision(policy, base, target, anchor):
+def _strict_decision(policy, base, target, anchor):
     """Gross aggregate losses plus zero critical evidence-unit regression.
 
     Inherited ranking debt is allowed only with resolved corpus predicates in
@@ -153,6 +173,81 @@ def decision(policy, base, target, anchor):
             'threshold_basis': policy['threshold_basis']}
 
 
+def decision(policy, base, target, anchor):
+    """Historical v1 is unchanged; v2 adds bounded noncritical tolerances."""
+    validate(policy)
+    if policy['schema_version'] == 1:
+        return _strict_decision(policy, base, target, anchor)
+    preferred = {**{k:v for k,v in policy.items() if k in FIELDS},
+                 **policy['warnings'], 'schema_version':1}
+    result = _strict_decision(preferred, base, target, anchor)
+    reasons = [r for r in result['reasons'] if r.startswith('CRITICAL_')]
+    warnings = []; comparisons = {}
+    for mode, data in result['metrics'].items():
+        n = data['n']; comparisons[mode] = {}
+        evidence.need(n == (84 if mode == 'combined' else 40), 'PRACTICAL_POPULATION_CHANGED')
+        unknown = data['unknown_questions']
+        if unknown > policy['max_unknown_questions'][mode]:
+            reasons.append('MAPPING_UNCERTAINTY_BUDGET_EXCEEDED')
+        if unknown > policy['warnings']['max_unknown_questions'][mode]:
+            warnings.append('REFERENCE_REVIEW_REQUIRED')
+        for k, metric in data['metrics'].items():
+            # Unresolved predicates are a coverage issue, not confirmed rank loss.
+            comparable = lambda keys, previous: [key for key in keys if
+                not target[key]['unknown'] and not previous[key]['unknown']]
+            new = comparable(metric['new_losses'], base)
+            root = comparable(metric['anchor_losses'], anchor)
+            comparisons[mode][k] = {'confirmed_new_losses':new, 'confirmed_anchor_losses':root,
+                'reference_uncertain_losses':sorted(set(metric['new_losses'] + metric['anchor_losses']) - set(new + root))}
+            if metric['passed'] * 100 < policy['floors_percent'][mode][k] * n:
+                reasons.append('ABSOLUTE_QUALITY_FLOOR_FAILED')
+            if len(new) > policy['max_new_losses'][mode][k]:
+                reasons.append('RETRIEVAL_REGRESSION_BUDGET_EXCEEDED')
+            if len(root) > policy['max_anchor_losses'][mode][k]:
+                reasons.append('CUMULATIVE_REGRESSION_BUDGET_EXCEEDED')
+            if metric['passed'] * 100 < policy['warnings']['floors_percent'][mode][k] * n:
+                warnings.append('PREFERRED_QUALITY_TARGET_MISSED')
+            if len(new) > policy['warnings']['max_new_losses'][mode][k] or len(root) > policy['warnings']['max_anchor_losses'][mode][k]:
+                warnings.append('NONCRITICAL_RETRIEVAL_VARIATION')
+    if result['baseline_debt']:
+        warnings.append('INHERITED_CRITICAL_RETRIEVAL_LIMITATION')
+    return {**result, 'accepted':not reasons, 'reasons':sorted(set(reasons)),
+            'warnings':sorted(set(warnings)), 'comparable_losses':comparisons,
+            'status':'REJECTED' if reasons else 'PASS_WITH_WARNINGS' if warnings else 'PASS',
+            'admission_profile':'PRACTICAL_C'}
+
+
+def attribution(observations, official_decision):
+    """Supplementary deterministic attribution; never an acceptance input.
+
+    Do not add fields to sealed historical scientific reports or change their
+    recomputation. Unknown questions stay in the official full populations.
+    """
+    base,target,anchor=(observations[k] for k in ('base','target','anchor'))
+    evidence.need(set(base)==set(target)==set(anchor),'V3_QUESTION_DOMAIN_CHANGED')
+    result={'schema_version':1,'kind':'SCIENTIFIC_ATTRIBUTION_V1','supplementary_only':True,
+        'official_accepted':official_decision['accepted'],'official_reasons':official_decision['reasons'],
+        'critical_evidence_failures':official_decision['critical_failures'],
+        'critical_inherited_debt':official_decision['baseline_debt'],'modes':{}}
+    for mode in MODES:
+        keys=sorted(k for k,r in target.items() if r['mode']==mode and r['primary'])
+        unknown=[k for k in keys if target[k]['unknown']]
+        known=[k for k in keys if not any(stage[k]['unknown'] for stage in (base,target,anchor))]
+        cutoffs={}
+        for cutoff in ('5','10'):
+            losses=[k for k in keys if base[k]['hits'][cutoff] and not target[k]['hits'][cutoff]]
+            cutoffs[cutoff]={
+                'resolved_reference_regressions':[k for k in losses if k in known],
+                'unresolved_reference_losses':[k for k in losses if target[k]['unknown']],
+                'inherited_resolved_misses':[k for k in known if not any(stage[k]['hits'][cutoff] for stage in (base,target,anchor))],
+                'common_resolved_cohort':{'n':len(known),
+                    'base_hits':sum(base[k]['hits'][cutoff] for k in known),
+                    'target_hits':sum(target[k]['hits'][cutoff] for k in known),
+                    'anchor_hits':sum(anchor[k]['hits'][cutoff] for k in known)}}
+        result['modes'][mode]={'official_n':len(keys),'unresolved_reference_questions':unknown,'cutoffs':cutoffs}
+    return result
+
+
 def evaluate(project, root, policy, rows, frozen_report, spec):
     """Caller already verifies the entire native package, Full, R2, Q1 and licenses."""
     from . import approval_evidence as ev
@@ -179,8 +274,23 @@ def evaluate(project, root, policy, rows, frozen_report, spec):
     evidence.need(all(len(v) == len(expected) and {(r['id'], r['mode']) for r in v} == expected
         for v in (rows['base'], rows['target'])), 'V3_ROW_DOMAIN_MISMATCH')
     observations = {'anchor': evidence.outcomes(anchor_records, anchor_results, refs)}
+    applicability = {}
+    if document['schema_version'] == 2:
+        from . import reference_applicability as adapter
+        anchor_refs, applicability['anchor'] = adapter.materialize(document,spec,anchor_records,{},historical=True)
+        observations['anchor'] = evidence.outcomes(anchor_records,anchor_results,anchor_refs,
+            applicability=applicability['anchor']['questions'])
     for label, folder in [('base', 'parent'), ('target', 'candidate')]:
-        observations[label] = evidence.outcomes(read_records(root / folder / 'corpus.jsonl'), rows[label], refs)
+        records = read_records(root / folder / 'corpus.jsonl')
+        effective = refs
+        if document['schema_version'] == 2:
+            selection=read_json(root/folder/'selection.json')
+            proofs=read_json(root/'source-proofs.json')[label]
+            upstreams={repo:proof['commit'] for repo,proof in proofs.items()}
+            view=adapter.source_view(selection,proofs,upstreams,read_json(root/'reference-sources.json')[label])
+            effective, applicability[label]=adapter.materialize(document,spec,records,view)
+        observations[label] = evidence.outcomes(records, rows[label], effective,
+            applicability=applicability.get(label,{}).get('questions'))
     result = decision(rules, observations['base'], observations['target'], observations['anchor'])
     return {'schema_version': 1, 'contract': CONTRACT, 'candidate_id': frozen_report['candidate_id'],
         'policy_sha256': policy['policy_sha256'], 'corpus_sha256': frozen_report['corpus_sha256'],
@@ -190,4 +300,6 @@ def evaluate(project, root, policy, rows, frozen_report, spec):
         'decision': result, 'observations': observations,
         'frozen_quality_v2': frozen_report, 'frozen_scores_adjusted': False,
         'admission_policy_sha256': pins['policy']['sha256'], 'references_sha256': pins['references']['sha256'],
-        'execution_authority': 'NOT_GRANTED'}
+        'execution_authority': 'NOT_GRANTED',
+        **({'reference_applicability':applicability} if applicability else {}),
+        **({'warnings':result['warnings'], 'quality_status':result['status']} if 'warnings' in result else {})}

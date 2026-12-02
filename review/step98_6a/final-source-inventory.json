@@ -1,0 +1,254 @@
+[
+  {
+    "path": ".github/workflows/upstream_refresh.yml",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "cc7c9ca5e447cd7dafcd5c76f5d559ef17c0cef64f4dde4424d39fd60ac35b89",
+    "size": 24083
+  },
+  {
+    "path": "STEP98_5_IMPLEMENTATION_REPORT.md",
+    "role": "PRESERVED_PRIOR_REVIEW_INVENTORY",
+    "sha256": "abd19bec2394024fd34353f5c8dd3a05aa6d5dd285b98e32fd6dcb66b4ae8968",
+    "size": 16141
+  },
+  {
+    "path": "STEP98_5_LOCAL_VERIFICATION.md",
+    "role": "PRESERVED_PRIOR_REVIEW_INVENTORY",
+    "sha256": "28627871fdc21fc9b18dd73f96bede25f3e4ca13368f458559b47087d33240b7",
+    "size": 8873
+  },
+  {
+    "path": "STEP98_5_REFERENCE_REQUALIFICATION_PROPOSAL.md",
+    "role": "PRESERVED_PRIOR_REVIEW_INVENTORY",
+    "sha256": "ddf4b53ac93a41e330bcc8021040711454387eadd12d458e8503ff82c98e9309",
+    "size": 27589
+  },
+  {
+    "path": "STEP98_6A_COMPLETE_GATE_INVENTORY.md",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "e65538646c44f0b2afefeba844f686a4017ab896ce232f95a13bd3a4faac29b5",
+    "size": 18437
+  },
+  {
+    "path": "STEP98_6A_FINAL_VERIFICATION.md",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "aa04a3a095201a54da5d58d81b9eddf072db6dca93100d73d980951f4e00cd7b",
+    "size": 6719
+  },
+  {
+    "path": "STEP98_6A_OPERATIONAL_GATE_RELAXATION.md",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "3f6b43a56148c3f655c836dbef79666b7dbc61823f03bb398ebc9a6152e8d4ab",
+    "size": 6928
+  },
+  {
+    "path": "STEP98_6A_PRACTICAL_ADMISSION_POLICY.md",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "1fd471d579045c4ab04a5766f818d010dced38fd6de0d83622fe5142336f86e8",
+    "size": 5574
+  },
+  {
+    "path": "STEP98_6A_REFERENCE_ADAPTER_IMPLEMENTATION.md",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "a616af1ad45960e91b62eab2670994fcd56df1c4840b7051fca86979b9f882e0",
+    "size": 5092
+  },
+  {
+    "path": "STEP98_6_CODE_FREEZE_READINESS.md",
+    "role": "PRESERVED_PRIOR_REVIEW_INVENTORY",
+    "sha256": "f61433fd0cfae587d1653853bbdffa71c24ee159ece395136f86c6028afe03a3",
+    "size": 9580
+  },
+  {
+    "path": "STEP98_6_FINAL_SCIENTIFIC_REVIEW.md",
+    "role": "PRESERVED_PRIOR_REVIEW_INVENTORY",
+    "sha256": "d0890196278bc511b6e010549bc7104ecc0544cd8e141805473abf9f715b3881",
+    "size": 23455
+  },
+  {
+    "path": "STEP98_FINAL_CODE_FREEZE.md",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "aaff1e7083bb250c4d5e2aa51a09ff43337130edbe781ff6d91b85df33c17c4c",
+    "size": 7613
+  },
+  {
+    "path": "configs/ci_v2_admission_references_step986a.json",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "e4a7ec307a7f510d59f41ad9861a27c19fbe1702150a08b1ac1f2e06fc3ec89e",
+    "size": 99240
+  },
+  {
+    "path": "configs/ci_v2_quality_admission_step986a.json",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "d62444a4625838adab97988d6802c66e03e29aed27771b68b2cf1f1ac748c97d",
+    "size": 1335
+  },
+  {
+    "path": "review/step98_5/candidate-references-offline-v1.json",
+    "role": "PRESERVED_PRIOR_REVIEW_INVENTORY",
+    "sha256": "17cd2a92393abf4d10df3c3e17537f74d610c91ed4dc7df3859894f041e63dbb",
+    "size": 69497
+  },
+  {
+    "path": "review/step98_5/reference-proposal-v1.json",
+    "role": "PRESERVED_PRIOR_REVIEW_INVENTORY",
+    "sha256": "87fd3924aae13a45a29f18fb741a63bf61582023354116f49a594865601897b5",
+    "size": 41087
+  },
+  {
+    "path": "review/step98_6/applicability-interface-design-v1.json",
+    "role": "PRESERVED_PRIOR_REVIEW_INVENTORY",
+    "sha256": "e649eef11a95bc57526072281b91e1928b979d4216abddac0fc55f551c2fcead",
+    "size": 10537
+  },
+  {
+    "path": "review/step98_6/candidate-references-offline-v2.json",
+    "role": "PRESERVED_PRIOR_REVIEW_INVENTORY",
+    "sha256": "8d2bf326692401a8386e1f3e6710123bbaff4a1b564255042d9403c567b35f7f",
+    "size": 70145
+  },
+  {
+    "path": "review/step98_6/final-reference-review-v1.json",
+    "role": "PRESERVED_PRIOR_REVIEW_INVENTORY",
+    "sha256": "6a3bdf5999869cb2a82dce842c7eb73d5ad2e9436203e61c244cc617fff6b283",
+    "size": 56413
+  },
+  {
+    "path": "review/step98_6a/gate-inventory.json",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "0687d7d82c3be060b6d017d112d9266ab0d1cbacd812264f4ac2ecc5dc0f1bbb",
+    "size": 2250246
+  },
+  {
+    "path": "review/step98_6a/operational-proposal.json",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "494de7071162912c8debe43507ed2f878bc7122b62b90589d693f7755f6cebf1",
+    "size": 849
+  },
+  {
+    "path": "scripts/automatic_lifecycle.py",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "a6cd00625908f477bf277a0dff76fe407e9ad6704dbfa1ae96fb745b304e6aaf",
+    "size": 10281
+  },
+  {
+    "path": "src/admission_evidence.py",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "60620b6e970e284875aa9401b935cf84da58a756e2272220a80fafa28bd3dfde",
+    "size": 6383
+  },
+  {
+    "path": "src/automatic_candidate.py",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "506807bb1dd84b578ca5394606a0d518c07f6ecb28b21d43ef7e85cfe6bfccd2",
+    "size": 16436
+  },
+  {
+    "path": "src/automatic_lifecycle.py",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "ad8997dac3c678bc7ff8381785ec57ee05c89082599395095fed1616580fee55",
+    "size": 17408
+  },
+  {
+    "path": "src/automatic_lifecycle_policy.py",
+    "role": "PRESERVED_PRIOR_REVIEW_INVENTORY",
+    "sha256": "d3294fc61244eeb75d714251eaf1f65d8a38b7273e00a75b5e084bb329cc5732",
+    "size": 9288
+  },
+  {
+    "path": "src/automatic_release.py",
+    "role": "PRESERVED_PRIOR_REVIEW_INVENTORY",
+    "sha256": "1dc0af90d710cbf07065a24a9746d69dc1eb2b6ac4dfff9e07a41eb050d47639",
+    "size": 18451
+  },
+  {
+    "path": "src/derived_parent_registry.py",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "c2e31e545fa1b9fd36234ebc5f58c2d6550911988ae04aac9ebd982e3d0f44ce",
+    "size": 14618
+  },
+  {
+    "path": "src/native_runtime_contract.py",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "cb0a43d9f6a05a2a32eb00e383347fd87e80caa1d93fb00bb87fb4fb838e0699",
+    "size": 6934
+  },
+  {
+    "path": "src/parent_authority_github_transport.py",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "f94a770d6de192a27a213e3ab6b10b7befa5c63107944c67d1654acf5f8219b9",
+    "size": 20997
+  },
+  {
+    "path": "src/quality_admission.py",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "ea2ac55583a80bf366250f3094b448ac37902322c143442336f72ba9b5da5125",
+    "size": 19772
+  },
+  {
+    "path": "src/reference_applicability.py",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "87ca82a2b3ab9c33247d654f849a41719ddd957623842a931382ddd4ef084563",
+    "size": 8792
+  },
+  {
+    "path": "tests/test_automatic_lifecycle.py",
+    "role": "PRESERVED_PRIOR_REVIEW_INVENTORY",
+    "sha256": "d4802ac21370de3ed8878082c92ed36e9296f02093a66f2f7e274cf9ee39f416",
+    "size": 12668
+  },
+  {
+    "path": "tests/test_automatic_transport.py",
+    "role": "PRESERVED_PRIOR_REVIEW_INVENTORY",
+    "sha256": "3230fa646bfc497f656b9b5aae2db1ba42e760e93624adb60bb3915585f6033a",
+    "size": 22267
+  },
+  {
+    "path": "tests/test_runtime_ruleset_observation.py",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "957d4c38281b90b767d838c310f307e571b042d649e4b6f5b441ce4da9c4df52",
+    "size": 23836
+  },
+  {
+    "path": "tests/test_scheduled_construction.py",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "6c73851c0116c49e4d6f7bc643c603fac633de775ae991f1a7e816e623920085",
+    "size": 34001
+  },
+  {
+    "path": "tests/test_step97_limits.py",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "eb6d655e45eb084e72ac5905aa8b8f8bb14b982be64d0b055d6de0d9667c1204",
+    "size": 10188
+  },
+  {
+    "path": "tests/test_step97_receipts.py",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "f455567b9af1be6561bdaaccda065621ba677481ae0318a09ac127aa9c2c630b",
+    "size": 11840
+  },
+  {
+    "path": "tests/test_step985_reliability.py",
+    "role": "PRESERVED_PRIOR_REVIEW_INVENTORY",
+    "sha256": "036c6692e994ddfd79fc4dbaa117e4cc6bc10f3c211a33e0d7b6986201994858",
+    "size": 13701
+  },
+  {
+    "path": "tests/test_step986a_practical.py",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "c51a0771e92ad17532016293c183f72940499ccbd704ebe7f30cb5e255d0a942",
+    "size": 11560
+  },
+  {
+    "path": "tests/test_step98_e2e_audit.py",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "2500408d0b3673bd09745e61bf7f2ef538300611fc792911a7043ecc2d105cb5",
+    "size": 27684
+  },
+  {
+    "path": "tests/test_step98_reader_credentials.py",
+    "role": "CURRENT_STEP98_6A",
+    "sha256": "ede1d4f088957c91f34ca6192f7bb5e8c5db851e91845b224190ea05c2c07018",
+    "size": 16544
+  }
+]

@@ -130,7 +130,8 @@ class LifecycleTests(unittest.TestCase):
             if protocol.inspect()['status']=='CONSUMED_REVIEW_REQUIRED' and self.store.head()!=old['head']:
                 model.failure='timeout_after'
         result=state.advance(self.store,old,'next',entry,item,protocol,validate)
-        self.assertEqual(result['status'],'STATE_UNCERTAIN')
+        self.assertEqual(result['status'],'PARENT_ADVANCED')
+        self.assertEqual(result['reconciliation'],'SAME_INVOCATION_EXACT_READBACK')
         self.assertEqual(sum(m=='PATCH' for m,_,_ in model.calls),3)
     def test_old_registry_entry_mutation_rejected(self):
         self.advance(self.view());self.store.rows[self.store.head()]['registry.json']['baselines']['root']['authority']='BAD'
