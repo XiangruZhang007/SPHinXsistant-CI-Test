@@ -1,0 +1,17 @@
+{
+  "automatic_registration": false,
+  "continuous_policy_sha256": "c8726674404f9c3ea435d4ed286794190f32b7ae458907ae6dc40a56d7a162b5",
+  "enabled": true,
+  "expires_at": "2027-12-02T11:41:49Z",
+  "operation": "SCHEDULED_CONTINUOUS_CANDIDATE_BUILD",
+  "production_promotion": "NOT_AUTHORIZED",
+  "publication_enabled": true,
+  "registry_sha256": "e7290b4465cc1512aea37c2accd5cdcf357e967947ca567137c165195d3cb187",
+  "release_prefix": "ci-v2-continuous-completion",
+  "repository": "XiangruZhang007/SPHinXsistant-CI-Test",
+  "repository_id": 1455203884,
+  "research_approval": "NOT_GRANTED",
+  "schema_version": 1,
+  "valid_from": "2026-12-02T11:41:49Z",
+  "workflow_path": ".github/workflows/upstream_refresh.yml"
+}
