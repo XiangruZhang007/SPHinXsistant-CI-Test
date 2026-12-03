@@ -314,6 +314,29 @@ class HistoricalArchiveTests(unittest.TestCase):
         h._extract(source, destination)
         self.assertEqual((destination / 'run/source/\u03b1.txt').read_bytes(), b'content')
 
+    def test_extract_normalizes_regular_file_modes_without_changing_bytes(self):
+        source = self.f.root / 'modes.zip'
+        cases = (
+            ('run/executable.cpp', 3, 0o4710, 0o755),
+            ('run/regular.cpp', 3, 0o2640, 0o644),
+            ('run/non-unix.cpp', 0, 0o0755, 0o644),
+        )
+        with zipfile.ZipFile(source, 'w') as archive:
+            for name, system, mode, _ in cases:
+                info = zipfile.ZipInfo(name)
+                info.create_system = system
+                info.external_attr = (stat.S_IFREG | mode) << 16
+                archive.writestr(info, name.encode())
+        original = source.read_bytes()
+        destination = self.f.root / 'mode-extracted'
+        h._extract(source, destination)
+        for name, _, _, expected in cases:
+            with self.subTest(name=name):
+                extracted = destination / name
+                self.assertEqual(stat.S_IMODE(extracted.stat().st_mode), expected)
+                self.assertEqual(extracted.read_bytes(), name.encode())
+        self.assertEqual(source.read_bytes(), original)
+
     def test_duplicate_zip_member_rejected(self):
         import warnings
         source = self.f.root / 'duplicate.zip'
