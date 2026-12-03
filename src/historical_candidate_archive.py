@@ -355,6 +355,9 @@ def _extract(source, destination):
                     _need(size <= item.file_size, 'ZIP_MEMBER_SIZE_MISMATCH')
                     dest.write(block)
             _need(size == item.file_size, 'ZIP_MEMBER_SIZE_MISMATCH')
+            # Only Unix execute bits carry over; never restore special bits.
+            executable = item.create_system == 3 and (item.external_attr >> 16) & 0o111
+            path.chmod(0o755 if executable else 0o644)
 
 
 def _check_assets(prepared, request):
