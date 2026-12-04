@@ -214,7 +214,9 @@ class ReviewedUnitTests(unittest.TestCase):
   self.assertEqual(e.resolve(self.records,self.reference)['status'],'RESOLVED')
   self.assertIn('CRITICAL_CORPUS_EVIDENCE_FAILURE',self.decide(self.outcome(view))['reasons'])
  def test_module_rebinding_or_import_change_blocks(self):
-  for body in (self.changed()+b'\nDomainConfig.bounds = lambda *a: None\n',b'from other import ValueError\n'+self.changed()):
+  for body in (self.changed()+b'\nDomainConfig.bounds = lambda *a: None\n',b'from other import ValueError\n'+self.changed(),
+               self.changed()+b'\nclass Foreign:\n    DomainConfig.bounds = None\n',
+               self.changed()+b'\nclass Foreign:\n    value = arbitrary_callback()\n'):
    self.assertEqual(self.materialize(self.view(body))[1]['questions']['Q']['status'],'REVIEW_REQUIRED_DEPENDENCY_CHANGED')
  def test_ambiguous_unsupported_owner_or_scheme_fails_closed(self):
   for body in (self.changed()+b'\nclass DomainConfig: pass\n',self.changed()+b'\ndef ValueError(): pass\n',self.changed()+b'\n@dynamic\nclass Unknown: pass\n',b'not valid python !'):

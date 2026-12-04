@@ -38,6 +38,38 @@ def unit_fingerprint(data, path, owner):
     dependencies = {n.id for n in ast.walk(selected) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
     if selected.type_params or any(n is not selected and (n.decorator_list or n.name in dependencies) for n in definitions):
         return None
+    # Foreign definitions are excluded from equality only for the reviewed
+    # static schema topology. Class bodies execute at import time: an attribute
+    # assignment or an arbitrary call there cannot be treated as unrelated.
+    for node in definitions:
+        if node is selected:
+            continue
+        if not isinstance(node, ast.ClassDef) or node.type_params or node.keywords or any(
+                not isinstance(base, ast.Name) or base.id not in {'BaseModel','Enum','str','UserWarning'} for base in node.bases):
+            return None
+        for statement in node.body:
+            if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                if any(not isinstance(d,ast.Call) or not isinstance(d.func,ast.Name)
+                       or d.func.id not in {'model_validator','field_validator'} for d in statement.decorator_list):
+                    return None
+                expressions = statement.decorator_list + statement.args.defaults + statement.args.kw_defaults
+            elif isinstance(statement, (ast.Assign, ast.AnnAssign)):
+                targets = statement.targets if isinstance(statement, ast.Assign) else [statement.target]
+                if any(not isinstance(target, ast.Name) for target in targets):
+                    return None
+                expressions = [statement]
+            elif isinstance(statement, ast.Pass) or (isinstance(statement, ast.Expr)
+                    and isinstance(statement.value, ast.Constant) and isinstance(statement.value.value,str)):
+                continue
+            else:
+                return None
+            for expression in expressions:
+                if expression is None:
+                    continue
+                if any(isinstance(n, (ast.NamedExpr, ast.Lambda)) or isinstance(n, ast.Call) and
+                       (not isinstance(n.func,ast.Name) or n.func.id not in
+                        {'Field','ConfigDict','model_validator','field_validator'}) for n in ast.walk(expression)):
+                    return None
     envelope = [ast.dump(n, include_attributes=False) for n in root.body if n not in definitions]
     return {'class_sha256': digest(ast.dump(selected, include_attributes=False)),
         'context_sha256': digest({'scheme': UNIT_SCHEME, 'path': path, 'owner': owner,
