@@ -2,7 +2,7 @@
 from copy import deepcopy
 from contextlib import redirect_stdout
 from pathlib import Path
-import io,json,os,tempfile,unittest,zipfile
+import hashlib,io,json,os,tempfile,unittest,zipfile
 from unittest.mock import patch,Mock
 from src import reference_applicability as a,admission_evidence as e,quality_admission as q
 from src import derived_parent_registry as state,automatic_lifecycle_policy as policies
@@ -156,6 +156,107 @@ class SupplementalProofTests(unittest.TestCase):
    self.assertIn('repos/SPHinXsim/CMakeLists.txt',view);self.assertNotIn('repos/SPHinXsim/missing.toml',view)
    extra['SPHinXsim']['sources']['repos/SPHinXsim/CMakeLists.txt']='YmFk'
    with self.assertRaisesRegex(ValueError,'REFERENCE_DEPENDENCY_INTEGRITY_FAILURE'):a.source_view([],proofs,upstreams,extra)
+
+class ReviewedUnitTests(unittest.TestCase):
+ """Real Git-object proofs, source reads, predicates and Practical decisions."""
+ BODY=b'class Other:\n    "unrelated"\n\nclass DomainConfig:\n    def bounds(self, lo, hi):\n        if hi <= lo:\n            raise ValueError("greater than lower")\n'
+ PATH='repos/SPHinXsim/schema.py'
+ def setUp(self):
+  self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name)
+  self.spec={'questions':[{'id':'Q','requirements':[{}]}]}
+  self.reference={'path':self.PATH,'symbol':'bounds','section_title':None,'contains_all':['greater than lower']}
+  original={'id':'Q','critical':True,'requirements':[self.reference],'rationale':'Reviewed bounds'}
+  self.doc={'schema_version':2,'kind':'ADMISSION_REFERENCES_V1','benchmark_sha256':'a'*64,'root_reference_sha256':'b'*64,'anchor_corpus_sha256':'c'*64,'anchor_rows_sha256':'d'*64,'questions':[original],
+   'applicability':{'original_guards':{'Q':{self.PATH:hashlib.sha256(self.BODY).hexdigest()}},'successors':[],
+    'reviewed_units':{'schema_version':1,'witnesses':[{'question_id':'Q','repository':'SPHinXsim','path':self.PATH,'owner':'DomainConfig','scheme':a.UNIT_SCHEME,
+      **a.unit_fingerprint(self.BODY,self.PATH,'DomainConfig'),'supersedes_reference_sha256':digest(original),
+      'reviewed_source_sha256':hashlib.sha256(self.BODY).hexdigest(),'approval':a.UNIT_APPROVAL}]}}}
+  self.records=[{'chunk_id':'bounds','source_path':self.PATH,'source_role':'config_or_schema','symbol':'bounds','section_title':None,'start_line':5,'end_line':7,'content':self.BODY.decode()}]
+  self.rows=[{'id':'Q','mode':'combined','primary_score_eligible':True,'top_10_ids':['bounds']}]
+ def view(self,body):
+  from src import upstream_provenance as u
+  path=self.root/self.PATH;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(body)
+  oid=u._object(body,'blob');tree=b'100644 schema.py\0'+bytes.fromhex(oid);treeid=u._object(tree,'tree')
+  raw=('tree '+treeid+'\n\nfixture').encode();commit=u._object(raw,'commit')
+  self.selection=[{'repository':'SPHinXsim','path':'schema.py','git_mode':'100644','git_blob':oid,'source_sha256':hashlib.sha256(body).hexdigest(),'source_bytes':len(body)}]
+  self.proofs={};self.upstreams={}
+  for repo in u.REPOSITORIES:
+   self.proofs[repo]={'repository':repo,'url':u.REPOSITORIES[repo],'commit':commit,'commit_raw':u._encoded(raw),'trees':{treeid:u._encoded(tree)} if repo=='SPHinXsim' else {}}
+   self.upstreams[repo]=commit
+  return a.source_view(self.selection,self.proofs,self.upstreams,{},materialized=self.root)
+ def materialize(self,view,records=None):
+  return a.materialize(self.doc,self.spec,self.records if records is None else records,view)
+ def outcome(self,view,records=None,rows=None):
+  records=self.records if records is None else records
+  effective,receipt=self.materialize(view,records)
+  return e.outcomes(records,self.rows if rows is None else rows,effective,applicability=receipt['questions'])['combined/Q']
+ def decide(self,outcome):
+  base=facts();base['combined/0']=self.outcome(self.view(self.BODY));base['combined/0']['id']='0'
+  target=deepcopy(base);target['combined/0']=deepcopy(outcome);target['combined/0']['id']='0'
+  return q.decision(practical(),base,target,base)
+ def changed(self):return self.BODY.replace(b'"unrelated"',b'"another unrelated note"')
+ def test_whole_file_fast_path_never_parses_or_reads(self):
+  view=self.view(self.BODY)
+  with patch.object(a,'unit_fingerprint',side_effect=AssertionError('unexpected AST')),patch.object(a._SourceView,'source_bytes',side_effect=AssertionError('unexpected read')):
+   self.assertEqual(self.materialize(view)[1]['questions']['Q']['status'],'APPLICABLE_UNCHANGED')
+ def test_unrelated_edit_has_proven_bytes_and_preserves_predicates(self):
+  view=self.view(self.changed());effective,receipt=self.materialize(view)
+  self.assertEqual(effective['Q']['requirements'],[self.reference])
+  self.assertEqual(receipt['questions']['Q']['reviewed_unit']['basis'],a.UNIT_SCHEME)
+  self.assertTrue(self.decide(self.outcome(view))['accepted'])
+  self.assertNotIn(view[self.PATH],self.doc['applicability']['original_guards']['Q'].values())
+ def test_missing_actual_evidence_blocks_after_unit_match(self):
+  view=self.view(self.changed());outcome=self.outcome(view,[],[{**self.rows[0],'top_10_ids':[]}])
+  self.assertIn('CRITICAL_CORPUS_EVIDENCE_FAILURE',self.decide(outcome)['reasons'])
+  self.assertEqual(self.materialize(view,[])[1]['questions']['Q']['status'],'INVALIDATED_REFERENCE')
+ def test_operator_change_with_identical_literals_blocks(self):
+  view=self.view(self.changed().replace(b'hi <= lo',b'hi < lo'))
+  self.assertEqual(e.resolve(self.records,self.reference)['status'],'RESOLVED')
+  self.assertIn('CRITICAL_CORPUS_EVIDENCE_FAILURE',self.decide(self.outcome(view))['reasons'])
+ def test_module_rebinding_or_import_change_blocks(self):
+  for body in (self.changed()+b'\nDomainConfig.bounds = lambda *a: None\n',b'from other import ValueError\n'+self.changed()):
+   self.assertEqual(self.materialize(self.view(body))[1]['questions']['Q']['status'],'REVIEW_REQUIRED_DEPENDENCY_CHANGED')
+ def test_ambiguous_unsupported_owner_or_scheme_fails_closed(self):
+  for body in (self.changed()+b'\nclass DomainConfig: pass\n',self.changed()+b'\ndef ValueError(): pass\n',self.changed()+b'\n@dynamic\nclass Unknown: pass\n',b'not valid python !'):
+   self.assertEqual(self.materialize(self.view(body))[1]['questions']['Q']['status'],'REVIEW_REQUIRED_DEPENDENCY_CHANGED')
+  for key,value in [('owner','Outer.DomainConfig'),('scheme','unreviewed-v2')]:
+   doc=deepcopy(self.doc);doc['applicability']['reviewed_units']['witnesses'][0][key]=value
+   with self.assertRaisesRegex(ValueError,'UNSUPPORTED_REVIEWED_UNIT'):a.materialize(doc,self.spec,self.records,{})
+ def test_companion_guard_must_still_match(self):
+  self.doc['applicability']['original_guards']['Q']['repos/SPHinXsys/companion.cpp']='a'*64
+  self.assertEqual(self.materialize(self.view(self.changed()))[1]['questions']['Q']['status'],'REVIEW_REQUIRED_DEPENDENCY_CHANGED')
+ def test_resolved_evidence_rank_loss_still_blocks(self):
+  view=self.view(self.changed());outcome=self.outcome(view,rows=[{**self.rows[0],'top_10_ids':[]}])
+  self.assertFalse(outcome['unknown'])
+  self.assertIn('CRITICAL_RETRIEVAL_DEGRADATION',self.decide(outcome)['reasons'])
+ def test_plain_digest_map_never_authorizes_unit_fallback(self):
+  self.assertEqual(self.materialize(dict(self.view(self.changed())))[1]['questions']['Q']['status'],'REVIEW_REQUIRED_DEPENDENCY_CHANGED')
+ def test_source_bytes_corruption_and_symlink_are_blocked(self):
+  view=self.view(self.changed());(self.root/self.PATH).write_bytes(self.changed()+b'\n# tamper')
+  with self.assertRaisesRegex(ValueError,'REFERENCE_UNIT_SOURCE_INTEGRITY_FAILURE'):self.materialize(view)
+  view=self.view(self.changed());path=self.root/self.PATH;path.rename(path.with_suffix('.copy'));path.symlink_to(path.with_suffix('.copy'))
+  with self.assertRaises(ValueError):self.materialize(view)
+ def test_proof_repository_and_candidate_commit_must_match(self):
+  self.view(self.changed())
+  self.upstreams['SPHinXsim']='0'*40
+  with self.assertRaisesRegex(ValueError,'REFERENCE_SOURCE_IDENTITY_MISMATCH'):a.source_view(self.selection,self.proofs,self.upstreams,{},materialized=self.root)
+  self.view(self.changed());self.proofs['SPHinXsim']['url']='https://example.invalid/foreign.git'
+  with self.assertRaises(ValueError):a.source_view(self.selection,self.proofs,self.upstreams,{},materialized=self.root)
+ def test_self_consistent_digest_with_wrong_git_blob_is_blocked(self):
+  self.view(self.changed());forged=self.changed()+b'\n# unbound bytes'
+  (self.root/self.PATH).write_bytes(forged);self.selection[0].update(source_sha256=hashlib.sha256(forged).hexdigest(),source_bytes=len(forged))
+  view=a.source_view(self.selection,self.proofs,self.upstreams,{},materialized=self.root)
+  with self.assertRaisesRegex(ValueError,'REFERENCE_UNIT_SOURCE_INTEGRITY_FAILURE'):self.materialize(view)
+ def test_witness_predecessor_and_approved_origin_are_mandatory(self):
+  for key in ('supersedes_reference_sha256','reviewed_source_sha256'):
+   doc=deepcopy(self.doc);doc['applicability']['reviewed_units']['witnesses'][0][key]='0'*64
+   with self.assertRaises(ValueError):a.materialize(doc,self.spec,self.records,{})
+ def test_historical_and_legacy_receipts_unchanged(self):
+  old=deepcopy(self.doc);old['applicability'].pop('reviewed_units')
+  view=self.view(self.BODY)
+  self.assertEqual(a.materialize(old,self.spec,self.records,view),self.materialize(view))
+  self.assertEqual(a.materialize(old,self.spec,self.records,{},historical=True),a.materialize(self.doc,self.spec,self.records,{},historical=True))
+
 
 class PracticalLifecycleModelTests(unittest.TestCase):
  def test_practical_pass_warning_rejection_no_update_and_next_generation(self):

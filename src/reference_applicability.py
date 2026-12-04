@@ -5,16 +5,48 @@ build-file proofs. Historical Root stays pinned to its immutable original view.
 """
 from copy import deepcopy
 from pathlib import Path
-import base64, hashlib, re
+import ast, base64, hashlib, re, sys
 from . import admission_evidence as evidence, upstream_provenance as source
-from .corpus_snapshot import digest
+from .corpus_snapshot import checked_file, digest
 
 APPROVAL = 'STEP98_6A_USER_APPROVED_NINE_SUCCESSORS'
 MAX_SUPPLEMENTAL_BYTES = 2 * 1024 * 1024
+UNIT_SCHEME = 'python312-reviewed-class-module-v1'
+UNIT_APPROVAL = 'STEP98_9_REVIEWED_PYTHON_UNITS_V1'
+
+
+def unit_fingerprint(data, path, owner):
+    """Exact reviewed syntax, never execution or general semantic equivalence.
+
+    Only uniquely named top-level classes are supported. Non-definition module
+    statements are retained in order; decorated foreign definitions and local
+    definitions shadowing the selected class's dependencies are unsupported.
+    This deliberately conservative scheme has a fixed Python AST version.
+    """
+    if sys.version_info[:2] != (3, 12) or len(data) > MAX_SUPPLEMENTAL_BYTES:
+        return None
+    try:
+        root = ast.parse(data.decode('utf-8'), feature_version=(3, 12))
+    except (UnicodeError, SyntaxError, ValueError, RecursionError):
+        return None
+    definitions = [n for n in root.body if isinstance(n, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))]
+    names = [n.name for n in definitions]
+    selected = [n for n in definitions if n.name == owner and isinstance(n, ast.ClassDef)]
+    if len(selected) != 1 or len(names) != len(set(names)):
+        return None
+    selected = selected[0]
+    dependencies = {n.id for n in ast.walk(selected) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
+    if selected.type_params or any(n is not selected and (n.decorator_list or n.name in dependencies) for n in definitions):
+        return None
+    envelope = [ast.dump(n, include_attributes=False) for n in root.body if n not in definitions]
+    return {'class_sha256': digest(ast.dump(selected, include_attributes=False)),
+        'context_sha256': digest({'scheme': UNIT_SCHEME, 'path': path, 'owner': owner,
+                                 'module_non_definition_statements': envelope})}
 
 def validate_overlay(document, originals, spec):
     cfg = document['applicability']
-    evidence.need(isinstance(cfg, dict) and set(cfg) == {'original_guards','successors'}
+    evidence.need(isinstance(cfg, dict) and set(cfg) in ({'original_guards','successors'},
+        {'original_guards','successors','reviewed_units'})
         and isinstance(cfg['original_guards'],dict) and set(cfg['original_guards']) == set(originals)
         and isinstance(cfg['successors'],list) and len(cfg['successors']) <= 32, 'INVALID_REFERENCE_OVERLAY')
     def guards(value):
@@ -46,6 +78,33 @@ def validate_overlay(document, originals, spec):
     for qid, row in originals.items():
         evidence.need({r['path'] for r in row['requirements']} <= set(cfg['original_guards'][qid]),
                       'REFERENCE_GUARD_COVERAGE_MISSING')
+    if 'reviewed_units' in cfg:
+        units = cfg['reviewed_units']
+        evidence.need(isinstance(units, dict) and set(units) == {'schema_version','witnesses'}
+            and type(units['schema_version']) is int and units['schema_version'] == 1
+            and isinstance(units['witnesses'], list) and 1 <= len(units['witnesses']) <= 5,
+            'INVALID_REVIEWED_UNITS')
+        seen = set()
+        for w in units['witnesses']:
+            evidence.need(isinstance(w, dict) and set(w) == {'question_id','repository','path','owner','scheme',
+                'class_sha256','context_sha256','supersedes_reference_sha256','reviewed_source_sha256','approval'}
+                and w['question_id'] in originals and w['question_id'] not in seen,
+                'INVALID_REVIEWED_UNIT')
+            qid = w['question_id']; seen.add(qid)
+            evidence.need(w['approval'] == UNIT_APPROVAL and w['scheme'] == UNIT_SCHEME
+                and w['repository'] in source.REPOSITORIES
+                and isinstance(w['path'],str) and w['path'].startswith('repos/'+w['repository']+'/')
+                and w['path'].endswith('.py') and w['path'] in cfg['original_guards'][qid]
+                and isinstance(w['owner'],str) and re.fullmatch('[A-Za-z_][A-Za-z_0-9]*',w['owner'])
+                and any(r['path'] == w['path'] for r in originals[qid]['requirements']),
+                'UNSUPPORTED_REVIEWED_UNIT')
+            evidence.need(all(isinstance(w[k],str) and re.fullmatch('[0-9a-f]{64}',w[k]) for k in
+                ('class_sha256','context_sha256','supersedes_reference_sha256','reviewed_source_sha256')),
+                'INVALID_REVIEWED_UNIT_PIN')
+            evidence.need(w['supersedes_reference_sha256'] == digest(originals[qid]),'REFERENCE_PREDECESSOR_MISMATCH')
+            approved = cfg['original_guards'][qid][w['path']]
+            evidence.need(w['reviewed_source_sha256'] in (approved if isinstance(approved,list) else [approved]),
+                          'REVIEWED_SOURCE_NOT_APPROVED')
 
 
 def supplemental(checkout, paths):
@@ -83,7 +142,28 @@ def supplemental(checkout, paths):
     return result
 
 
-def source_view(selection, proofs, upstreams, extra):
+class _SourceView(dict):
+    """Lazily read only selected bytes after their Git proofs were verified."""
+    def __init__(self, view, selection, materialized):
+        super().__init__(view)
+        self._selected = {'repos/'+i['repository']+'/'+i['path']: dict(i) for i in selection}
+        self._root = Path(materialized)
+        self._bytes = {}
+
+    def source_bytes(self, path):
+        if path not in self._selected:
+            return None
+        if path not in self._bytes:
+            row = self._selected[path]
+            data = checked_file(self._root, path).read_bytes()
+            evidence.need(len(data) <= MAX_SUPPLEMENTAL_BYTES and len(data) == row['source_bytes']
+                and hashlib.sha256(data).hexdigest() == row['source_sha256'] == self.get(path)
+                and source._object(data,'blob') == row['git_blob'], 'REFERENCE_UNIT_SOURCE_INTEGRITY_FAILURE')
+            self._bytes[path] = data
+        return self._bytes[path]
+
+
+def source_view(selection, proofs, upstreams, extra, *, materialized=None):
     """No unverified file digest or foreign repository can become a guard fact."""
     evidence.need(set(proofs)==set(source.REPOSITORIES) and isinstance(extra,dict)
         and set(extra)<=set(source.REPOSITORIES), 'INVALID_REFERENCE_SOURCE_VIEW')
@@ -108,13 +188,13 @@ def source_view(selection, proofs, upstreams, extra):
                 and source._object(data,'blob')==item['git_blob'], 'REFERENCE_DEPENDENCY_INTEGRITY_FAILURE')
             evidence.need(path not in view, 'DUPLICATE_REFERENCE_DEPENDENCY')
             view[path]=item['source_sha256']
-    return view
+    return view if materialized is None else _SourceView(view, selection, materialized)
 
 
 def materialize(document, spec, records, view, *, historical=False):
     originals=evidence.validate(document,spec); effective=deepcopy(originals);receipt={}
     for qid, old in originals.items():
-        selected=None; status='HISTORICAL_PINNED' if historical else 'APPLICABLE_UNCHANGED'
+        selected=None; unit=None; status='HISTORICAL_PINNED' if historical else 'APPLICABLE_UNCHANGED'
         if document['schema_version']==2 and not historical:
             cfg=document['applicability']
             matches=lambda guards:all(view.get(path) in (sha if isinstance(sha,list) else [sha])
@@ -127,10 +207,23 @@ def materialize(document, spec, records, view, *, historical=False):
                 selected=candidates[0];effective[qid]['requirements']=deepcopy(selected['requirements']);status='REVIEWED_SUCCESSOR'
             elif not original_valid:
                 status='REVIEW_REQUIRED_DEPENDENCY_CHANGED'
+                witness=next((w for w in cfg.get('reviewed_units',{}).get('witnesses',[])
+                              if w['question_id']==qid),None)
+                if witness and isinstance(view,_SourceView) and matches({p:s for p,s in
+                        cfg['original_guards'][qid].items() if p!=witness['path']}):
+                    data=view.source_bytes(witness['path'])
+                    fingerprint=unit_fingerprint(data,witness['path'],witness['owner']) if data is not None else None
+                    if fingerprint == {k:witness[k] for k in ('class_sha256','context_sha256')}:
+                        # Reuse the eligible status understood by historical outcomes.
+                        # The unchanged predicates below remain independently mandatory.
+                        unit=witness; status='APPLICABLE_UNCHANGED'
         if status in ('HISTORICAL_PINNED','APPLICABLE_UNCHANGED','REVIEWED_SUCCESSOR') and any(
                 evidence.resolve(records,r)['status']!='RESOLVED' for r in effective[qid]['requirements']):
             status='INVALIDATED_REFERENCE'
         receipt[qid]={'status':status,'predecessor_sha256':digest(old),'effective_reference_sha256':digest(effective[qid]),
             'reference_revision':selected['reference_revision'] if selected else 'ORIGINAL_V1',
             'source_guard_sha256':digest(selected['guards'] if selected else document.get('applicability',{}).get('original_guards',{}).get(qid,{}))}
+        if unit:
+            receipt[qid]['reviewed_unit']={'basis':UNIT_SCHEME,'witness_sha256':digest(unit),
+                'source_sha256':view[unit['path']],'path':unit['path'],'owner':unit['owner']}
     return effective, {'effective_sha256':digest(effective),'source_view_sha256':digest(view),'questions':receipt}
