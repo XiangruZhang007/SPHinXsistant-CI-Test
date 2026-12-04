@@ -2,7 +2,7 @@
   "benchmark_sha256": "bac0b31b74410eaff00246e628187ee07c4aaefb8747ad076f090393b71d1ab7",
   "build_fingerprint": "7f66fe80e92d7263d5147d4fea551855184af75829f5b62993eb162acceb0cd8",
   "component_fingerprints": {
-    "admission": "aecaeeba17132ebcd1451f143432af6ff87823d40e70d552ba1458805544760e",
+    "admission": "1b963683646b29a84895a1b7893d9bcd7e56b60766c69ac9ff26e13d7427ba80",
     "benchmark": "bac0b31b74410eaff00246e628187ee07c4aaefb8747ad076f090393b71d1ab7",
     "construction": "7f66fe80e92d7263d5147d4fea551855184af75829f5b62993eb162acceb0cd8",
     "evaluation": "587a6e4ff88bad6a9f15471b237d2fb9267c6f42b596bcfb6412c23a744576ff",
@@ -15,7 +15,7 @@
   "derived_ref": "refs/heads/ci-v2-authority-audit/derived-parent-state-v5",
   "enabled": true,
   "expires_at": "2027-12-02T11:41:49Z",
-  "genesis_sha": "b2894c33e16f9bb91212089c59c98bbb4430fd26",
+  "genesis_sha": "5405e9fbf3e4a48fd93b125c085fadf583bc3828",
   "governance_sha256": "da7ec16e65c9cfdcde34af6ab244d35df3ba313dc011abed9a81623ae67fe344",
   "historical_rows_sha256": "659af559de9d648a73c2aa0706b0308721bd16f66da2a76012e7767d6b1e323e",
   "history_ruleset_id": 27770139,

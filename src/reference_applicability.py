@@ -49,8 +49,9 @@ def unit_fingerprint(data, path, owner):
             return None
         for statement in node.body:
             if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                if any(not isinstance(d,ast.Call) or not isinstance(d.func,ast.Name)
-                       or d.func.id not in {'model_validator','field_validator'} for d in statement.decorator_list):
+                if any(not (isinstance(d,ast.Name) and d.id in {'classmethod','staticmethod'} or
+                       isinstance(d,ast.Call) and isinstance(d.func,ast.Name)
+                       and d.func.id in {'model_validator','field_validator'}) for d in statement.decorator_list):
                     return None
                 expressions = statement.decorator_list + statement.args.defaults + statement.args.kw_defaults
             elif isinstance(statement, (ast.Assign, ast.AnnAssign)):
