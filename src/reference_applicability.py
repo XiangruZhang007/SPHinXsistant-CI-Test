@@ -36,7 +36,9 @@ def unit_fingerprint(data, path, owner):
         return None
     selected = selected[0]
     dependencies = {n.id for n in ast.walk(selected) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
-    if selected.type_params or any(n is not selected and (n.decorator_list or n.name in dependencies) for n in definitions):
+    static_bindings = dependencies | {'BaseModel','Enum','str','UserWarning','Field','ConfigDict',
+                                     'model_validator','field_validator','classmethod','staticmethod'}
+    if selected.type_params or any(n is not selected and (n.decorator_list or n.name in static_bindings) for n in definitions):
         return None
     # Foreign definitions are excluded from equality only for the reviewed
     # static schema topology. Class bodies execute at import time: an attribute
@@ -49,7 +51,7 @@ def unit_fingerprint(data, path, owner):
             return None
         for statement in node.body:
             if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                if any(not (isinstance(d,ast.Name) and d.id in {'classmethod','staticmethod'} or
+                if statement.type_params or any(not (isinstance(d,ast.Name) and d.id in {'classmethod','staticmethod'} or
                        isinstance(d,ast.Call) and isinstance(d.func,ast.Name)
                        and d.func.id in {'model_validator','field_validator'}) for d in statement.decorator_list):
                     return None

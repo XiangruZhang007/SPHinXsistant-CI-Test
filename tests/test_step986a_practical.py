@@ -219,7 +219,8 @@ class ReviewedUnitTests(unittest.TestCase):
                self.changed()+b'\nclass Foreign:\n    value = arbitrary_callback()\n'):
    self.assertEqual(self.materialize(self.view(body))[1]['questions']['Q']['status'],'REVIEW_REQUIRED_DEPENDENCY_CHANGED')
  def test_ambiguous_unsupported_owner_or_scheme_fails_closed(self):
-  for body in (self.changed()+b'\nclass DomainConfig: pass\n',self.changed()+b'\ndef ValueError(): pass\n',self.changed()+b'\n@dynamic\nclass Unknown: pass\n',b'not valid python !'):
+  for body in (self.changed()+b'\nclass DomainConfig: pass\n',self.changed()+b'\ndef ValueError(): pass\n',
+               self.changed()+b'\nclass classmethod: pass\n',self.changed()+b'\n@dynamic\nclass Unknown: pass\n',b'not valid python !'):
    self.assertEqual(self.materialize(self.view(body))[1]['questions']['Q']['status'],'REVIEW_REQUIRED_DEPENDENCY_CHANGED')
   for key,value in [('owner','Outer.DomainConfig'),('scheme','unreviewed-v2')]:
    doc=deepcopy(self.doc);doc['applicability']['reviewed_units']['witnesses'][0][key]=value
