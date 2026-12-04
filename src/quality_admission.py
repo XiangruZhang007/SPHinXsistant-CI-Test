@@ -287,7 +287,8 @@ def evaluate(project, root, policy, rows, frozen_report, spec):
             selection=read_json(root/folder/'selection.json')
             proofs=read_json(root/'source-proofs.json')[label]
             upstreams={repo:proof['commit'] for repo,proof in proofs.items()}
-            view=adapter.source_view(selection,proofs,upstreams,read_json(root/'reference-sources.json')[label])
+            view=adapter.source_view(selection,proofs,upstreams,read_json(root/'reference-sources.json')[label],
+                **({'materialized':root/folder/'input'} if 'reviewed_units' in document['applicability'] else {}))
             effective, applicability[label]=adapter.materialize(document,spec,records,view)
         observations[label] = evidence.outcomes(records, rows[label], effective,
             applicability=applicability.get(label,{}).get('questions'))
